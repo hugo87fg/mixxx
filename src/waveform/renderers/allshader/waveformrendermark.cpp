@@ -633,11 +633,11 @@ void allshader::WaveformRenderMark::updatePlayPosMarkTexture(rendergraph::Contex
     // draw dim outlines to increase playpos/waveform contrast
     painter.setPen(m_playMarkerBackgroundColor);
     painter.setOpacity(0.5);
-    // lines next to playpos
+    // lines next to playpos (outside the 3 px wide colored line)
     // Note: don't draw lines where they would overlap the triangles,
     // otherwise both translucent strokes add up to a darker tone.
-    painter.drawLine(QLineF(lineX + 1.f, 4.f, lineX + 1.f, imgHeight));
-    painter.drawLine(QLineF(lineX - 1.f, 4.f, lineX - 1.f, imgHeight));
+    painter.drawLine(QLineF(lineX + 2.f, 4.f, lineX + 2.f, imgHeight));
+    painter.drawLine(QLineF(lineX - 2.f, 4.f, lineX - 2.f, imgHeight));
 
     // triangle at top edge
     // Increase line/waveform contrast
@@ -651,8 +651,15 @@ void allshader::WaveformRenderMark::updatePlayPosMarkTexture(rendergraph::Contex
     // draw colored play position indicators
     painter.setPen(m_playMarkerForegroundColor);
     painter.setOpacity(1.0);
-    // play position line
-    painter.drawLine(QLineF(lineX, 0.f, lineX, imgHeight));
+    // play position line, 3 px wide so it stays visible on busy waveforms
+    {
+        QPen linePen(m_playMarkerForegroundColor);
+        linePen.setWidthF(3.f);
+        linePen.setCapStyle(Qt::FlatCap);
+        painter.setPen(linePen);
+        painter.drawLine(QLineF(lineX, 0.f, lineX, imgHeight));
+        painter.setPen(m_playMarkerForegroundColor);
+    }
     // triangle at top edge
     {
         QPointF baseL = QPointF(lineX - 4.f, 0.f);
