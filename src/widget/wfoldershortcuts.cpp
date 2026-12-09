@@ -66,12 +66,8 @@ WFolderShortcuts::WFolderShortcuts(QWidget* pParent, UserSettingsPointer pConfig
     pLayout->setContentsMargins(0, 2, 0, 2);
     pLayout->setSpacing(4);
 
-    setStyleSheet(QStringLiteral(
-            "QPushButton#FolderShortcutButton { background: #1c1a1d; border: 1px solid #38343a;"
-            " border-radius: 4px; color: #d8d2cb; padding: 2px 10px; text-align: left; }"
-            "QPushButton#FolderShortcutButton:hover { border-color: #d6141e; }"
-            "QPushButton#FolderShortcutButton[assigned=\"false\"] { color: #6f6a64;"
-            " border-style: dashed; }"));
+    // The look of the buttons (QPushButton#FolderShortcutButton) comes from
+    // the skin's style sheet, so each color scheme can style them.
 
     QHBoxLayout* pRowLayout = nullptr;
     for (int i = 0; i < kButtonCount; ++i) {

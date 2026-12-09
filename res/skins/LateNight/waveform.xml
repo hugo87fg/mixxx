@@ -172,7 +172,7 @@
 
       <!-- Deck number, to tell the waveforms apart -->
       <Label>
-        <ObjectName>WaveformDeckLabel</ObjectName>
+        <ObjectName>WaveformDeckLabel<Variable name="ChanNum"/></ObjectName>
         <Text><Variable name="ChanNum"/></Text>
         <Size>26f,0me</Size>
         <Alignment>center</Alignment>

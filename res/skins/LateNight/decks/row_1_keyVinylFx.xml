@@ -11,7 +11,7 @@
 
       <!-- Deck number, to tell the decks apart -->
       <Label>
-        <ObjectName>DeckNumberLabel</ObjectName>
+        <ObjectName>DeckNumberLabel<Variable name="ChanNum"/></ObjectName>
         <Text>DECK <Variable name="ChanNum"/></Text>
         <Size>64f,18f</Size>
         <Alignment>left</Alignment>

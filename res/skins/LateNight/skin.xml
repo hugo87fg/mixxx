@@ -182,6 +182,19 @@
       <SetVariable name="BgColorWaveform_34">#001b23</SetVariable>
       <SetVariable name="SignalColor_12">#d9b28c</SetVariable>
       <SetVariable name="SignalColor_34">#7bc6c3</SetVariable>
+      <!-- Per-deck colors (waveform, overview) -->
+      <SetVariable name="SignalColor_Deck1">#d9b28c</SetVariable>
+      <SetVariable name="BgColorWaveform_Deck1">#0f0f0e</SetVariable>
+      <SetVariable name="BgColorOverview_Deck1">#19191a</SetVariable>
+      <SetVariable name="SignalColor_Deck2">#d9b28c</SetVariable>
+      <SetVariable name="BgColorWaveform_Deck2">#0f0f0e</SetVariable>
+      <SetVariable name="BgColorOverview_Deck2">#19191a</SetVariable>
+      <SetVariable name="SignalColor_Deck3">#7bc6c3</SetVariable>
+      <SetVariable name="BgColorWaveform_Deck3">#001b23</SetVariable>
+      <SetVariable name="BgColorOverview_Deck3">#001b23</SetVariable>
+      <SetVariable name="SignalColor_Deck4">#7bc6c3</SetVariable>
+      <SetVariable name="BgColorWaveform_Deck4">#001b23</SetVariable>
+      <SetVariable name="BgColorOverview_Deck4">#001b23</SetVariable>
 
       <!-- Only named colors are accepted, see w3 color chart
           https://www.w3.org/wiki/CSS/Properties/color/keywords -->
@@ -311,8 +324,8 @@
       <Style src="skins:LateNight/style_relieve.qss"/>
 
       <SetVariable name="BtnScheme">palemoon</SetVariable>
-      <SetVariable name="KnobScheme">palemoon</SetVariable>
-      <SetVariable name="SliderScheme">palemoon</SetVariable>
+      <SetVariable name="KnobScheme">relieve</SetVariable>
+      <SetVariable name="SliderScheme">relieve</SetVariable>
       <SetVariable name="StyleScheme">palemoon</SetVariable>
 
       <!-- Waveform & Overview colors -->
@@ -325,6 +338,19 @@
       <SetVariable name="BgColorWaveform_34">#001b23</SetVariable>
       <SetVariable name="SignalColor_12">#d9b28c</SetVariable>
       <SetVariable name="SignalColor_34">#7bc6c3</SetVariable>
+      <!-- Per-deck colors (waveform, overview) -->
+      <SetVariable name="SignalColor_Deck1">#e0b07e</SetVariable>
+      <SetVariable name="BgColorWaveform_Deck1">#07080a</SetVariable>
+      <SetVariable name="BgColorOverview_Deck1">#07080a</SetVariable>
+      <SetVariable name="SignalColor_Deck2">#6fd0cc</SetVariable>
+      <SetVariable name="BgColorWaveform_Deck2">#07080a</SetVariable>
+      <SetVariable name="BgColorOverview_Deck2">#07080a</SetVariable>
+      <SetVariable name="SignalColor_Deck3">#e0b07e</SetVariable>
+      <SetVariable name="BgColorWaveform_Deck3">#07080a</SetVariable>
+      <SetVariable name="BgColorOverview_Deck3">#07080a</SetVariable>
+      <SetVariable name="SignalColor_Deck4">#6fd0cc</SetVariable>
+      <SetVariable name="BgColorWaveform_Deck4">#07080a</SetVariable>
+      <SetVariable name="BgColorOverview_Deck4">#07080a</SetVariable>
 
       <!-- Only named colors are accepted, see w3 color chart
           https://www.w3.org/wiki/CSS/Properties/color/keywords -->
@@ -471,6 +497,19 @@
       <SetVariable name="BgColorWaveform_34">#001b23</SetVariable>
       <SetVariable name="SignalColor_12">#e7c413</SetVariable>
       <SetVariable name="SignalColor_34">#09b2ae</SetVariable>
+      <!-- Per-deck colors (waveform, overview) -->
+      <SetVariable name="SignalColor_Deck1">#e7c413</SetVariable>
+      <SetVariable name="BgColorWaveform_Deck1">#0f0f0e</SetVariable>
+      <SetVariable name="BgColorOverview_Deck1">rgba(15, 15, 15, 20)</SetVariable>
+      <SetVariable name="SignalColor_Deck2">#e7c413</SetVariable>
+      <SetVariable name="BgColorWaveform_Deck2">#0f0f0e</SetVariable>
+      <SetVariable name="BgColorOverview_Deck2">rgba(15, 15, 15, 20)</SetVariable>
+      <SetVariable name="SignalColor_Deck3">#09b2ae</SetVariable>
+      <SetVariable name="BgColorWaveform_Deck3">#001b23</SetVariable>
+      <SetVariable name="BgColorOverview_Deck3">rgba(0, 27, 35, 120)</SetVariable>
+      <SetVariable name="SignalColor_Deck4">#09b2ae</SetVariable>
+      <SetVariable name="BgColorWaveform_Deck4">#001b23</SetVariable>
+      <SetVariable name="BgColorOverview_Deck4">rgba(0, 27, 35, 120)</SetVariable>
       <!-- default colors -->
       <SetVariable name="SignalHighColor">blue</SetVariable>
       <SetVariable name="SignalMidColor">green</SetVariable>
@@ -515,8 +554,8 @@
       <Template src="skins:LateNight/decks/deck.xml">
         <SetVariable name="ChanNum">1</SetVariable>
         <SetVariable name="DeckGroup">12</SetVariable>
-        <SetVariable name="SignalColor"><Variable name="SignalColor_12"/></SetVariable>
-        <SetVariable name="BgColor"><Variable name="BgColorOverview_12"/></SetVariable>
+        <SetVariable name="SignalColor"><Variable name="SignalColor_Deck1"/></SetVariable>
+        <SetVariable name="BgColor"><Variable name="BgColorOverview_Deck1"/></SetVariable>
       </Template>
       </Children>
     </SingletonDefinition>
@@ -527,8 +566,8 @@
         <Template src="skins:LateNight/decks/deck.xml">
           <SetVariable name="ChanNum">2</SetVariable>
           <SetVariable name="DeckGroup">12</SetVariable>
-          <SetVariable name="SignalColor"><Variable name="SignalColor_12"/></SetVariable>
-          <SetVariable name="BgColor"><Variable name="BgColorOverview_12"/></SetVariable>
+          <SetVariable name="SignalColor"><Variable name="SignalColor_Deck2"/></SetVariable>
+          <SetVariable name="BgColor"><Variable name="BgColorOverview_Deck2"/></SetVariable>
         </Template>
       </Children>
     </SingletonDefinition>
@@ -539,8 +578,8 @@
       <Template src="skins:LateNight/decks/deck.xml">
         <SetVariable name="ChanNum">3</SetVariable>
         <SetVariable name="DeckGroup">34</SetVariable>
-        <SetVariable name="SignalColor"><Variable name="SignalColor_34"/></SetVariable>
-        <SetVariable name="BgColor"><Variable name="BgColorOverview_34"/></SetVariable>
+        <SetVariable name="SignalColor"><Variable name="SignalColor_Deck3"/></SetVariable>
+        <SetVariable name="BgColor"><Variable name="BgColorOverview_Deck3"/></SetVariable>
       </Template>
       </Children>
     </SingletonDefinition>
@@ -551,8 +590,8 @@
       <Template src="skins:LateNight/decks/deck.xml">
         <SetVariable name="ChanNum">4</SetVariable>
         <SetVariable name="DeckGroup">34</SetVariable>
-        <SetVariable name="SignalColor"><Variable name="SignalColor_34"/></SetVariable>
-        <SetVariable name="BgColor"><Variable name="BgColorOverview_34"/></SetVariable>
+        <SetVariable name="SignalColor"><Variable name="SignalColor_Deck4"/></SetVariable>
+        <SetVariable name="BgColor"><Variable name="BgColorOverview_Deck4"/></SetVariable>
       </Template>
       </Children>
     </SingletonDefinition>

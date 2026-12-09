@@ -3808,3 +3808,120 @@ WPushButton#PadSmallButton[displayValue="1"] {
   border-top-color: #e5303a;
   color: #ffffff;
 }
+
+
+/************** Relieve v2: closer to the canvas design ***************/
+
+/* lit keys: light from inside the key (radial gradient) */
+WPushButton#PlayDeck[displayValue="1"],
+WPushButton#PlayDeckMini[displayValue="1"],
+WPushButton#PlaySampler[displayValue="1"],
+WPushButton#PlayIndicator[displayValue="1"],
+#CueDeck[displayValue="1"],
+#LoopActivate[value="1"],
+#Reloop[value="1"],
+#SyncSampler[displayValue="1"],
+#SyncDeck[value="1"],
+#SyncLeader[value="2"] {
+  background-color: qradialgradient(cx:0.5, cy:0.35, radius:0.8, fx:0.5, fy:0.35,
+    stop:0 #ffb070, stop:0.55 #e0702e, stop:1 #9c400e);
+  border: 1px solid #4a1d06;
+  border-top-color: #ffc59a;
+  border-radius: 4px;
+}
+#GuiToggleButton[displayValue="1"],
+#SkinSettingsToggle[displayValue="1"] {
+  background-color: qradialgradient(cx:0.5, cy:0.35, radius:0.8, fx:0.5, fy:0.35,
+    stop:0 #6fd8e0, stop:0.55 #2a8f9b, stop:1 #125a66);
+  border: 1px solid #06262b;
+  border-top-color: #a6eef3;
+  border-radius: 4px;
+  color: #ffffff;
+}
+/* inactive toolbar toggles sit flat in the bar */
+#ToolBar WPushButton#GuiToggleButton[displayValue="0"] {
+  background-color: transparent;
+  border: 1px solid transparent;
+  color: #8a847c;
+}
+
+/* FX on: green key lit from inside */
+#FxAssignButtons WPushButton[displayValue="1"],
+WPushButton#FxToggleButton[displayValue="1"],
+#FxUnit1 #FxToggleButton[displayValue="1"],
+#FxUnit2 #FxToggleButton[displayValue="1"],
+#FxUnit3 #FxToggleButton[displayValue="1"],
+#FxUnit4 #FxToggleButton[displayValue="1"] {
+  background-color: qradialgradient(cx:0.5, cy:0.35, radius:0.8, fx:0.5, fy:0.35,
+    stop:0 #7fd36a, stop:0.55 #3f9a2e, stop:1 #1f5a14);
+  border: 1px solid #0d2608;
+  border-top-color: #b5f0a6;
+  border-radius: 3px;
+}
+
+/* deck colour by side: 1/3 amber, 2/4 cyan */
+#DeckNumberLabel1, #DeckNumberLabel3,
+#DeckNumberLabel2, #DeckNumberLabel4 {
+  color: #0b0c0e;
+  border-radius: 3px;
+  padding: 0px 4px;
+}
+#DeckNumberLabel1, #DeckNumberLabel3 {
+  background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #f0c898, stop:1 #c8955f);
+}
+#DeckNumberLabel2, #DeckNumberLabel4 {
+  background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #8fe2de, stop:1 #4aaea9);
+}
+#WaveformDeckLabel1, #WaveformDeckLabel2,
+#WaveformDeckLabel3, #WaveformDeckLabel4 {
+  background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #25272c, stop:1 #18191d);
+  border-top: 1px solid #3d4048;
+}
+#WaveformDeckLabel1, #WaveformDeckLabel3 { color: #e0b07e; }
+#WaveformDeckLabel2, #WaveformDeckLabel4 { color: #6fd0cc; }
+
+/* number boxes: recessed */
+WBeatSpinBox,
+WBpmEditor QDoubleSpinBox {
+  background-color: #07080a;
+  border-top: 1px solid #000000;
+  border-bottom: 1px solid #33363e;
+  border-left: 1px solid #050506;
+  border-right: 1px solid #24262c;
+  border-radius: 4px;
+}
+WSearchLineEdit {
+  background-color: #07080a;
+}
+
+/* library */
+WTrackTableView {
+  background-color: #0f1013;
+  alternate-background-color: #141519;
+}
+WTrackTableView::item:selected,
+WLibrarySidebar::item:selected {
+  background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #1f5560, stop:1 #153e46);
+  border-top: 1px solid #3f8f99;
+  border-bottom: 1px solid #06262b;
+  color: #ffffff;
+}
+
+/* favourite folders (widget from src/widget/wfoldershortcuts.cpp) */
+QPushButton#FolderShortcutButton {
+  background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #2d2f36, stop:1 #1c1d22);
+  border: 1px solid #0b0c0e;
+  border-top-color: #43464f;
+  border-radius: 4px;
+  color: #f2ede6;
+  text-align: left;
+  padding: 0px 8px;
+}
+QPushButton#FolderShortcutButton:hover {
+  border-top-color: #e5303a;
+}
+QPushButton#FolderShortcutButton[assigned="false"] {
+  background-color: transparent;
+  border: 1px dashed #3a3d45;
+  color: #6f6a64;
+}
