@@ -127,14 +127,19 @@ void EngineBufferScaleRubberBand::onSignalChanged() {
     }
 
     RubberBandStretcher::Options rubberbandOptions =
-            RubberBandStretcher::OptionProcessRealTime;
+            RubberBandStretcher::OptionProcessRealTime |
+            // Process channels together in both engines, otherwise the
+            // stereo image smears and the result is not mono-compatible.
+            // See #11361
+            RubberBandStretcher::OptionChannelsTogether |
+            // When the key is shifted (key change, key sync), keep the
+            // spectral envelope so voices keep their natural timbre instead
+            // of sounding "chipmunk"-like. No effect while the pitch ratio
+            // is 1, i.e. plain keylock.
+            RubberBandStretcher::OptionFormantPreserved;
 #if RUBBERBANDV3
     if (m_useEngineFiner) {
-        rubberbandOptions |=
-                RubberBandStretcher::OptionEngineFiner |
-                // Process Channels Together. otherwise the result is not
-                // mono-compatible. See #11361
-                RubberBandStretcher::OptionChannelsTogether;
+        rubberbandOptions |= RubberBandStretcher::OptionEngineFiner;
         if (m_useOptionWindowShort) {
             rubberbandOptions |= RubberBandStretcher::OptionWindowShort;
         }
