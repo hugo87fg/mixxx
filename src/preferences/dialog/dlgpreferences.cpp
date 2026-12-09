@@ -1,15 +1,37 @@
 #include "preferences/dialog/dlgpreferences.h"
 
+#ifdef Q_OS_WIN
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+// windows.h must come first
+#include <dwmapi.h>
+#ifdef _MSC_VER
+#pragma comment(lib, "dwmapi.lib")
+#endif
+#endif
+
 #include <QApplication>
 #include <QDialog>
 #include <QEvent>
 #include <QMoveEvent>
 #include <QPalette>
 #include <QResizeEvent>
+#include <QGuiApplication>
+#include <QLabel>
+#include <QIcon>
+#include <QLineEdit>
+#include <QPainter>
+#include <QPixmap>
+#include <QSplitter>
+#include <QVBoxLayout>
 #include <QScreen>
 #include <QScrollArea>
 #include <QSlider>
 #include <QStyle>
+#include <QStyleFactory>
+#include <QStyleHints>
 #include <QtGlobal>
 
 #include "controllers/dlgprefcontrollers.h"
@@ -53,6 +75,129 @@
 #endif
 #include "util/widgethelper.h"
 
+namespace {
+
+#if defined(Q_OS_WIN) && QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+// The Mixxx style on Windows is based on the "windowsvista" style which
+// ignores the dark mode of the system. Use a dark palette for the dialog
+// if the system color scheme is dark.
+bool systemUsesDarkColorScheme() {
+    return QGuiApplication::styleHints()->colorScheme() == Qt::ColorScheme::Dark;
+}
+
+QPalette darkPalette() {
+    QPalette palette;
+    const QColor window(45, 45, 45);
+    const QColor base(30, 30, 30);
+    const QColor text(230, 230, 230);
+    const QColor disabledText(127, 127, 127);
+    palette.setColor(QPalette::Window, window);
+    palette.setColor(QPalette::WindowText, text);
+    palette.setColor(QPalette::Base, base);
+    palette.setColor(QPalette::AlternateBase, window);
+    palette.setColor(QPalette::ToolTipBase, base);
+    palette.setColor(QPalette::ToolTipText, text);
+    palette.setColor(QPalette::PlaceholderText, disabledText);
+    palette.setColor(QPalette::Text, text);
+    palette.setColor(QPalette::Button, window);
+    palette.setColor(QPalette::ButtonText, text);
+    palette.setColor(QPalette::BrightText, Qt::red);
+    palette.setColor(QPalette::Light, QColor(80, 80, 80));
+    palette.setColor(QPalette::Midlight, QColor(65, 65, 65));
+    palette.setColor(QPalette::Mid, QColor(38, 38, 38));
+    palette.setColor(QPalette::Dark, QColor(25, 25, 25));
+    palette.setColor(QPalette::Shadow, Qt::black);
+    palette.setColor(QPalette::Link, QColor(80, 160, 255));
+    palette.setColor(QPalette::Highlight, QColor(214, 20, 30));
+    palette.setColor(QPalette::HighlightedText, Qt::white);
+    palette.setColor(QPalette::Disabled, QPalette::Text, disabledText);
+    palette.setColor(QPalette::Disabled, QPalette::ButtonText, disabledText);
+    palette.setColor(QPalette::Disabled, QPalette::WindowText, disabledText);
+    return palette;
+}
+#endif
+
+#if defined(Q_OS_WIN) && QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+// Dark design: sidebar with search, rounded cards, red accent
+QString designStyleSheet() {
+    return QStringLiteral(R"(
+QDialog { background: #0d0c0d; }
+QDialog, QDialog QWidget { font-family: 'Open Sans', 'Segoe UI'; font-size: 13px; }
+QFrame#prefCard { background: #171517; border: 1px solid #2a2729; border-radius: 12px; }
+QFrame#prefCard QLabel { background: transparent; }
+QFrame#prefDivider { background: #2a2729; border: 0; }
+QLabel#prefPageSubtitle { color: #8f8982; font-size: 13px; padding: 0 2px 10px 2px; }
+QLabel#prefPageTitle { font-size: 22px; font-weight: 700; color: #f2ede7; padding: 2px 2px 2px 2px; }
+QWidget#prefSidebar { background: #141214; }
+QLineEdit#prefSearch { background: #0d0c0d; border: 1px solid #2c282b; border-radius: 8px; padding: 2px 10px; min-height: 22px; color: #f2ede7; }
+QTreeWidget#contentsTreeWidget { background: #141214; border: 0; outline: 0; }
+QTreeWidget#contentsTreeWidget::item { height: 34px; border-radius: 8px; padding-left: 8px; color: #a8a29b; }
+QTreeWidget#contentsTreeWidget::item:hover { background: #1d1a1c; }
+QTreeWidget#contentsTreeWidget::item:selected { background: #2b2326; color: #ffffff; }
+QScrollArea { background: transparent; border: 0; }
+QScrollArea > QWidget { background: transparent; }
+QScrollArea > QWidget > QWidget { background: transparent; }
+QComboBox, QSpinBox, QDoubleSpinBox, QLineEdit { background: #121011; border: 1px solid #38343a; border-radius: 8px; padding: 3px 10px; min-height: 26px; color: #f2ede7; }
+QComboBox QAbstractItemView { background: #171517; border: 1px solid #38343a; selection-background-color: #d6141e; }
+QGroupBox { border: 1px solid #2a2729; border-radius: 10px; margin-top: 14px; padding-top: 10px; }
+QGroupBox::title { subcontrol-origin: margin; left: 12px; color: #d6141e; font-weight: 700; }
+QPushButton { background: transparent; border: 1px solid #38343a; border-radius: 8px; padding: 5px 18px; min-height: 24px; color: #d8d2cb; font-weight: 600; }
+QPushButton:hover { background: #1f1c20; }
+QPushButton:disabled { color: #6a645e; }
+QPushButton[primary="true"] { background: #d6141e; border: 0; color: #ffffff; }
+QPushButton[primary="true"]:hover { background: #e3222c; }
+QScrollBar:vertical { background: transparent; width: 10px; margin: 0; }
+QScrollBar::handle:vertical { background: #3a363c; border-radius: 5px; min-height: 30px; }
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
+QScrollBar:horizontal { background: transparent; height: 10px; margin: 0; }
+QScrollBar::handle:horizontal { background: #3a363c; border-radius: 5px; min-width: 30px; }
+QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal { width: 0; }
+)");
+}
+
+// Small square used instead of an icon in the list of pages: grey, red when selected
+QIcon bulletIcon() {
+    const auto makePixmap = [](const QColor& color) {
+        QPixmap pixmap(18, 18);
+        pixmap.fill(Qt::transparent);
+        QPainter painter(&pixmap);
+        painter.setRenderHint(QPainter::Antialiasing);
+        painter.setPen(Qt::NoPen);
+        painter.setBrush(color);
+        painter.drawRoundedRect(QRectF(5, 5, 8, 8), 2, 2);
+        return pixmap;
+    };
+    QIcon icon;
+    icon.addPixmap(makePixmap(QColor(90, 86, 84)), QIcon::Normal);
+    icon.addPixmap(makePixmap(QColor(214, 20, 30)), QIcon::Selected);
+    return icon;
+}
+
+// Hides the tree items that don't match the search text. Returns true if the
+// item (or any of its children) is still visible.
+bool filterTreeItem(QTreeWidgetItem* pItem, const QString& text) {
+    bool visible = text.isEmpty() || pItem->text(0).contains(text, Qt::CaseInsensitive);
+    for (int i = 0; i < pItem->childCount(); ++i) {
+        visible = filterTreeItem(pItem->child(i), text) || visible;
+    }
+    pItem->setHidden(!visible);
+    return visible;
+}
+#endif
+
+// The palette the dialog should use: the dark one if the system uses a dark
+// color scheme (Windows only), otherwise the application palette.
+QPalette preferredPalette() {
+#if defined(Q_OS_WIN) && QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+    if (systemUsesDarkColorScheme()) {
+        return darkPalette();
+    }
+#endif
+    return QApplication::palette();
+}
+
+} // namespace
+
 DlgPreferences::DlgPreferences(
         std::shared_ptr<mixxx::ScreensaverManager> pScreensaverManager,
         std::shared_ptr<mixxx::skin::SkinLoader> pSkinLoader,
@@ -67,6 +212,15 @@ DlgPreferences::DlgPreferences(
           m_pConfig(pSettingsManager->settings()),
           m_pageSizeHint(QSize(0, 0)) {
     setupUi(this);
+
+#if defined(Q_OS_WIN) && QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+    // Must happen before the icon variant is chosen from the palette below.
+    const bool darkScheme = systemUsesDarkColorScheme();
+    m_darkDesign = darkScheme;
+    if (darkScheme) {
+        setPalette(darkPalette());
+    }
+#endif
     fixSliderStyle();
     contentsTreeWidget->setHeaderHidden(true);
 
@@ -270,6 +424,86 @@ DlgPreferences::DlgPreferences(
     QIcon icon = style()->standardIcon(QStyle::SP_MessageBoxWarning);
     labelWarningIcon->setPixmap(icon.pixmap(16));
 
+#if defined(Q_OS_WIN) && QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+    if (darkScheme) {
+        // The windowsvista style does not use the palette for most widgets.
+        // Use the fusion style for the dialog and its pages instead.
+        QStyle* pFusionStyle = QStyleFactory::create(QStringLiteral("fusion"));
+        if (pFusionStyle) {
+            pFusionStyle->setParent(this);
+            setStyle(pFusionStyle);
+            // Setting a style resets the palette of a widget to the style's
+            // default (light) one, so set the dark palette explicitly on the
+            // dialog and on every child afterwards.
+            const QPalette dark = darkPalette();
+            setPalette(dark);
+
+            // Page title above the page contents
+            m_pPageTitleLabel = new QLabel(layoutWidget);
+            m_pPageTitleLabel->setObjectName(QStringLiteral("prefPageTitle"));
+            m_pPageSubtitleLabel = new QLabel(layoutWidget);
+            m_pPageSubtitleLabel->setObjectName(QStringLiteral("prefPageSubtitle"));
+            if (auto* pLayout = qobject_cast<QVBoxLayout*>(layoutWidget->layout())) {
+                pLayout->insertWidget(0, m_pPageTitleLabel);
+                pLayout->insertWidget(1, m_pPageSubtitleLabel);
+            }
+            m_pPageSubtitleLabel->hide();
+
+            // Search box above the list of categories
+            auto* pSidebar = new QWidget();
+            pSidebar->setObjectName(QStringLiteral("prefSidebar"));
+            auto* pSidebarLayout = new QVBoxLayout(pSidebar);
+            pSidebarLayout->setContentsMargins(10, 12, 10, 10);
+            pSidebarLayout->setSpacing(10);
+            auto* pSearch = new QLineEdit(pSidebar);
+            pSearch->setObjectName(QStringLiteral("prefSearch"));
+            pSearch->setPlaceholderText(tr("Search settings…"));
+            pSearch->setClearButtonEnabled(true);
+            pSidebarLayout->addWidget(pSearch);
+            // Moving the tree out of the splitter leaves the page area as the
+            // only item, so insert the sidebar before it.
+            pSidebarLayout->addWidget(contentsTreeWidget);
+            splitter->insertWidget(0, pSidebar);
+            pSidebar->setMinimumWidth(240);
+            pSidebar->setMaximumWidth(320);
+            splitter->setSizes({270, 1000});
+            setMinimumWidth(1160);
+            contentsTreeWidget->setIconSize(QSize(18, 18));
+            contentsTreeWidget->setIndentation(12);
+            connect(pSearch, &QLineEdit::textChanged, this, [this](const QString& text) {
+                for (int i = 0; i < contentsTreeWidget->topLevelItemCount(); ++i) {
+                    filterTreeItem(contentsTreeWidget->topLevelItem(i), text.trimmed());
+                }
+            });
+
+            // Only "Cancel" and "Apply" (red) as in the design
+            if (m_pAcceptButton) {
+                m_pAcceptButton->hide();
+            }
+            if (m_pApplyButton) {
+                m_pApplyButton->setProperty("primary", true);
+            }
+
+            // Group the settings of the sound hardware page in cards
+            m_pSoundDlg->applyCardLayout();
+
+            // Colored squares instead of icons in the list of pages
+            for (const PreferencesPage& page : std::as_const(m_allPages)) {
+                if (page.pTreeItem) {
+                    page.pTreeItem->setIcon(0, bulletIcon());
+                }
+            }
+
+            const auto children = findChildren<QWidget*>();
+            for (QWidget* pChild : children) {
+                pChild->setStyle(pFusionStyle);
+                pChild->setPalette(dark);
+            }
+            setStyleSheet(designStyleSheet());
+        }
+    }
+#endif
+
     // Install event handler to generate closeDlg signal
     installEventFilter(this);
 
@@ -366,7 +600,7 @@ void DlgPreferences::changeEvent(QEvent* pEvent) {
         // Re-apply macOS system slider styles based on the current theme mode
         fixSliderStyle();
 
-        const QPalette appPalette = QApplication::palette();
+        const QPalette appPalette = preferredPalette();
         if (palette() != appPalette) {
             setPalette(appPalette);
         }
@@ -380,6 +614,11 @@ void DlgPreferences::changeEvent(QEvent* pEvent) {
         // Reload tree item icons for all pages
         for (const PreferencesPage& page : std::as_const(m_allPages)) {
             if (page.pTreeItem && !page.iconFile.isEmpty()) {
+#if defined(Q_OS_WIN) && QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+                if (m_darkDesign) {
+                    continue;
+                }
+#endif
                 page.pTreeItem->setIcon(0, QIcon(m_iconsPath.filePath(page.iconFile)));
             }
         }
@@ -403,6 +642,19 @@ void DlgPreferences::onHide() {
 }
 
 void DlgPreferences::onShow() {
+#if defined(Q_OS_WIN) && QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+    if (systemUsesDarkColorScheme()) {
+        // Dark title bar (DWMWA_USE_IMMERSIVE_DARK_MODE, DWMWA_CAPTION_COLOR,
+        // DWMWA_TEXT_COLOR)
+        const HWND hwnd = reinterpret_cast<HWND>(winId());
+        const BOOL dark = TRUE;
+        DwmSetWindowAttribute(hwnd, 20, &dark, sizeof(dark));
+        const COLORREF black = RGB(0, 0, 0);
+        DwmSetWindowAttribute(hwnd, 35, &black, sizeof(black));
+        const COLORREF text = RGB(242, 237, 231);
+        DwmSetWindowAttribute(hwnd, 36, &text, sizeof(text));
+    }
+#endif
     // init m_geometry
     if (m_geometry.length() < 4) {
         // load default values (optimum size)
@@ -545,7 +797,12 @@ void DlgPreferences::addPageWidget(const PreferencesPage& page,
     PreferencesPage pageCopy = page;
     pageCopy.iconFile = iconFile;
     // Configure the tree button linked to the page
+#if defined(Q_OS_WIN) && QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+    pageCopy.pTreeItem->setIcon(
+            0, m_darkDesign ? bulletIcon() : QIcon(m_iconsPath.filePath(iconFile)));
+#else
     pageCopy.pTreeItem->setIcon(0, QIcon(m_iconsPath.filePath(iconFile)));
+#endif
     pageCopy.pTreeItem->setText(0, pageTitle);
     pageCopy.pTreeItem->setTextAlignment(0, Qt::AlignLeft | Qt::AlignVCenter);
     pageCopy.pTreeItem->setFlags(Qt::ItemIsSelectable | Qt::ItemIsEnabled);
@@ -629,6 +886,16 @@ void DlgPreferences::switchToPage(const QString& pageTitle, DlgPreferencePage* p
     Q_UNUSED(pageTitle);
 #endif
     pagesWidget->setCurrentWidget(pWidget->parentWidget()->parentWidget());
+    if (m_pPageTitleLabel) {
+        m_pPageTitleLabel->setText(pageTitle);
+    }
+    if (m_pPageSubtitleLabel) {
+        const bool isSoundPage = pWidget == m_soundPage.pDlg;
+        m_pPageSubtitleLabel->setText(isSoundPage
+                        ? tr("Choose your sound card and adjust the latency.")
+                        : QString());
+        m_pPageSubtitleLabel->setVisible(isSoundPage);
+    }
 
     QPushButton* pButton = buttonBox->button(QDialogButtonBox::Help);
     VERIFY_OR_DEBUG_ASSERT(pButton) {

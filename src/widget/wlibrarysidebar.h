@@ -2,6 +2,7 @@
 
 #include <QBasicTimer>
 #include <QModelIndex>
+#include <QPoint>
 #include <QTreeView>
 
 #include "library/library_decl.h"
@@ -22,6 +23,7 @@ class WLibrarySidebar : public QTreeView, public WBaseWidget {
     void dropEvent(QDropEvent* pEvent) override;
     void keyPressEvent(QKeyEvent* pEvent) override;
     void mousePressEvent(QMouseEvent* pEvent) override;
+    void mouseMoveEvent(QMouseEvent* pEvent) override;
     void focusInEvent(QFocusEvent* pEvent) override;
     void timerEvent(QTimerEvent* pEvent) override;
     void toggleSelectedItem();
@@ -57,4 +59,8 @@ class WLibrarySidebar : public QTreeView, public WBaseWidget {
     int m_hoverExpandDelay;
     QModelIndex m_hoverIndex;
     bool m_lastDragMoveAccepted;
+
+  private:
+    // Where the left mouse button was pressed, to start dragging a folder
+    QPoint m_dragStartPos;
 };

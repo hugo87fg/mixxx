@@ -32,6 +32,8 @@ class DlgPrefSound : public DlgPreferencePage, public Ui::DlgPrefSoundDlg  {
             UserSettingsPointer pSettings);
 
     void selectIOTab(mixxx::preferences::SoundHardwareTab tab);
+    /// Group the settings rows into cards separated by thin lines
+    void applyCardLayout();
 
     QUrl helpUrl() const override;
     bool okayToClose() const override;

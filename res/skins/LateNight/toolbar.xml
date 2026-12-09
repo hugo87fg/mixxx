@@ -71,6 +71,15 @@
           </Template>
 
           <Template src="skins:LateNight/controls/button_2state_persist.xml">
+            <SetVariable name="TooltipId">show_samplers</SetVariable>
+            <SetVariable name="ObjectName">GuiToggleButton</SetVariable>
+            <SetVariable name="Size">45f,20f</SetVariable>
+            <SetVariable name="state_0_text">PADS</SetVariable>
+            <SetVariable name="state_1_text">PADS</SetVariable>
+            <SetVariable name="ConfigKey">[Skin],show_pads</SetVariable>
+          </Template>
+
+          <Template src="skins:LateNight/controls/button_2state_persist.xml">
             <SetVariable name="TooltipId">show_microphone</SetVariable>
             <SetVariable name="ObjectName">GuiToggleButton</SetVariable>
             <SetVariable name="Size">61f,20f</SetVariable>
@@ -292,6 +301,27 @@
         <TooltipId>skin_settings</TooltipId>
         <ObjectName>SkinSettingsToggle</ObjectName>
         <NumberStates>2</NumberStates>
+        <LeftClickIsPushButton>true</LeftClickIsPushButton>
+        <State>
+          <Number>0</Number>
+          <Text>      PREFS</Text>
+        </State>
+        <State>
+          <Number>1</Number>
+          <Text>      PREFS</Text>
+        </State>
+        <Connection>
+          <ConfigKey>[Master],show_preferences</ConfigKey>
+        </Connection>
+      </PushButton>
+
+      <WidgetGroup><Size>4f,min</Size></WidgetGroup>
+
+      <PushButton>
+        <Size>80f,20f</Size>
+        <TooltipId>skin_settings</TooltipId>
+        <ObjectName>SkinSettingsToggle</ObjectName>
+        <NumberStates>2</NumberStates>
         <State>
           <Number>0</Number>
           <Text>      SETTINGS</Text>
@@ -313,6 +343,10 @@
       </Label>
 
       <WidgetGroup><Size>2f,min</Size></WidgetGroup>
+
+      <!-- Space for the system caption buttons (minimize/maximize/close)
+           which are drawn on top of the toolbar on Windows -->
+      <WidgetGroup><Size>140f,min</Size></WidgetGroup>
 
     </Children>
     <Connection>

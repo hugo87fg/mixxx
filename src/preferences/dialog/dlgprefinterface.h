@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QCheckBox>
 #include <QMap>
 #include <memory>
 
@@ -53,6 +54,8 @@ class DlgPrefInterface : public DlgPreferencePage, public Ui::DlgPrefControlsDlg
     void notifyExperimentalQmlSkinRestartNecessary();
     void loadTooltipPreferenceFromConfig();
     void updateScreenMetrics();
+    // Shows the "Spinny" checkbox only if the selected skin is LateNight
+    void updateSpinnyOption();
 
     // Because the CueDefault list is out of order, we have to set the combo
     // box using the user data, not the index.  Returns the index of the item
@@ -62,6 +65,7 @@ class DlgPrefInterface : public DlgPreferencePage, public Ui::DlgPrefControlsDlg
     QScreen* getScreen() const;
 
     UserSettingsPointer m_pConfig;
+    QCheckBox* m_pCheckBoxSpinny;
     ControlObject* m_pControlTrackTimeDisplay;
     std::shared_ptr<mixxx::ScreensaverManager> m_pScreensaverManager;
     std::shared_ptr<mixxx::skin::SkinLoader> m_pSkinLoader;

@@ -90,7 +90,7 @@ QString HeaderViewState::saveState() const {
     return QString(array.toBase64());
 }
 
-void HeaderViewState::restoreState(WTrackTableViewHeader* pHeaders) {
+void HeaderViewState::restoreState(WTrackTableViewHeader* pHeaders, bool sharedLayout) {
     const int max_columns =
             math_min(pHeaders->count(), m_view_state.header_state_size());
 
@@ -111,6 +111,17 @@ void HeaderViewState::restoreState(WTrackTableViewHeader* pHeaders) {
             // This is a column for which the stored state doesn't have a record,
             // so this is likely a new column, added by last update.
             // Enforce visible so it can be discovered.
+            if (sharedLayout) {
+                // The layout is shared by all views and comes from a view that
+                // doesn't have this column: use its default visibility.
+                hidden = false;
+                auto* pTrackModel = dynamic_cast<TrackModel*>(pHeaders->model());
+                if (pTrackModel && pTrackModel->isColumnHiddenByDefault(li)) {
+                    hidden = true;
+                }
+                pHeaders->setSectionHidden(li, hidden);
+                continue;
+            }
             qDebug() << "Header view: enforce visibility of new/unknown column"
                      << pHeaders->model()->headerData(
                                                  li, Qt::Horizontal)
@@ -150,6 +161,14 @@ void HeaderViewState::restoreState(WTrackTableViewHeader* pHeaders) {
             pHeaders->moveSection(from, vi);
         }
     }
+    // The column numbers of the sort indicator depend on the model, so a shared
+    // layout leaves the sorting to the model's own state.
+    if (!sharedLayout) {
+        restoreSortIndicator(pHeaders);
+    }
+}
+
+void HeaderViewState::restoreSortIndicator(WTrackTableViewHeader* pHeaders) {
     if (m_view_state.sort_indicator_shown()) {
         pHeaders->setSortIndicator(
                 m_view_state.sort_indicator_section(),
@@ -290,7 +309,10 @@ void WTrackTableViewHeader::saveHeaderState() {
     }
     // Convert the QByteArray to a Base64 string and save it.
     HeaderViewState view_state(*this);
-    pTrackModel->setModelSetting("header_state_pb", view_state.saveState());
+    const QString state = view_state.saveState();
+    pTrackModel->setModelSetting("header_state_pb", state);
+    // The layout of the columns is the same in all views
+    pTrackModel->setSharedModelSetting("header_state_pb", state);
     //qDebug() << "Saving old header state:" << result << headerState;
 }
 
@@ -299,6 +321,23 @@ void WTrackTableViewHeader::restoreHeaderState() {
 
     if (!pTrackModel) {
         return;
+    }
+
+    const QString sharedStateString = pTrackModel->getSharedModelSetting("header_state_pb");
+    if (!sharedStateString.isEmpty()) {
+        HeaderViewState sharedState(sharedStateString);
+        if (sharedState.healthy()) {
+            sharedState.restoreState(this, true);
+            // Keep the sorting of this view
+            const QString ownStateString = pTrackModel->getModelSetting("header_state_pb");
+            if (!ownStateString.isEmpty()) {
+                HeaderViewState ownState(ownStateString);
+                if (ownState.healthy()) {
+                    ownState.restoreSortIndicator(this);
+                }
+            }
+            return;
+        }
     }
 
     const QString headerStateString = pTrackModel->getModelSetting("header_state_pb");
@@ -335,8 +374,8 @@ bool WTrackTableViewHeader::hasPersistedHeaderState() {
     if (!pTrackModel) {
         return false;
     }
-    const QString headerStateString = pTrackModel->getModelSetting("header_state_pb");
-    return !headerStateString.isNull();
+    return !pTrackModel->getSharedModelSetting("header_state_pb").isNull() ||
+            !pTrackModel->getModelSetting("header_state_pb").isNull();
 }
 
 void WTrackTableViewHeader::clearActions() {

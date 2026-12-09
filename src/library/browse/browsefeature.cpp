@@ -335,6 +335,28 @@ void BrowseFeature::activateChild(const QModelIndex& index) {
     emit enableCoverArtDisplay(false);
 }
 
+void BrowseFeature::showFolder(const QString& path) {
+    if (path.isEmpty()) {
+        return;
+    }
+    // Open a security token for this path and if we do not have access, ask
+    // for it.
+    auto dirInfo = mixxx::FileInfo(path);
+    auto dirAccess = mixxx::FileAccess(dirInfo);
+    if (!dirAccess.isReadable()) {
+        if (Sandbox::askForAccess(&dirInfo)) {
+            // Re-create to get a new token.
+            dirAccess = mixxx::FileAccess(dirInfo);
+        } else {
+            return;
+        }
+    }
+    emit saveModelState();
+    m_browseModel.setPath(std::move(dirAccess));
+    emit showTrackModel(&m_proxyModel);
+    emit enableCoverArtDisplay(false);
+}
+
 void BrowseFeature::onRightClickChild(const QPoint& globalPos, const QModelIndex& index) {
     TreeItem* pItem = static_cast<TreeItem*>(index.internalPointer());
     if (!pItem) {

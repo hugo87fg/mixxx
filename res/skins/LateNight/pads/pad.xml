@@ -1,0 +1,130 @@
+<!--
+Description:
+  One pad of the pad panel: a big button that plays the sampler from its start
+  (or from its cue), the title of the loaded track and small LOOP / SYNC / EJECT
+  buttons. It controls the sampler [Sampler<SamplerNum>].
+
+Variables:
+  SamplerNum : number of the sampler
+-->
+<Template>
+  <SetVariable name="Group">[Sampler<Variable name="SamplerNum"/>]</SetVariable>
+
+  <WidgetGroup>
+    <ObjectName>Pad</ObjectName>
+    <Layout>vertical</Layout>
+    <SizePolicy>me,min</SizePolicy>
+    <Children>
+
+      <!-- Big pad: triggers the sampler. Lit while the sampler plays. -->
+      <PushButton>
+        <TooltipId>cue_gotoandplay_cue_default</TooltipId>
+        <ObjectName>PadButton</ObjectName>
+        <Size>0me,42f</Size>
+        <NumberStates>2</NumberStates>
+        <State>
+          <Number>0</Number>
+          <Text><Variable name="SamplerNum"/></Text>
+        </State>
+        <State>
+          <Number>1</Number>
+          <Text><Variable name="SamplerNum"/></Text>
+        </State>
+        <Connection>
+          <ConfigKey><Variable name="Group"/>,cue_gotoandplay</ConfigKey>
+          <ButtonState>LeftButton</ButtonState>
+        </Connection>
+        <Connection>
+          <ConfigKey><Variable name="Group"/>,play_latched</ConfigKey>
+          <ConnectValueFromWidget>false</ConnectValueFromWidget>
+        </Connection>
+      </PushButton>
+
+      <TrackProperty>
+        <TooltipId>track_title</TooltipId>
+        <ObjectName>PadTitle</ObjectName>
+        <Size>0me,18f</Size>
+        <Group><Variable name="Group"/></Group>
+        <Property>titleInfo</Property>
+        <Elide>right</Elide>
+      </TrackProperty>
+
+      <WidgetGroup>
+        <Layout>horizontal</Layout>
+        <SizePolicy>me,f</SizePolicy>
+        <Size>0me,18f</Size>
+        <Children>
+
+          <PushButton>
+            <ObjectName>PadSmallButton</ObjectName>
+            <Size>0me,18f</Size>
+            <NumberStates>1</NumberStates>
+            <State>
+              <Number>0</Number>
+              <Text>LOAD</Text>
+            </State>
+            <Connection>
+              <ConfigKey><Variable name="Group"/>,LoadSelectedTrack</ConfigKey>
+              <ButtonState>LeftButton</ButtonState>
+            </Connection>
+          </PushButton>
+
+          <PushButton>
+            <TooltipId>repeat</TooltipId>
+            <ObjectName>PadSmallButton</ObjectName>
+            <Size>0me,18f</Size>
+            <NumberStates>2</NumberStates>
+            <State>
+              <Number>0</Number>
+              <Text>LOOP</Text>
+            </State>
+            <State>
+              <Number>1</Number>
+              <Text>LOOP</Text>
+            </State>
+            <Connection>
+              <ConfigKey><Variable name="Group"/>,repeat</ConfigKey>
+              <ButtonState>LeftButton</ButtonState>
+            </Connection>
+          </PushButton>
+
+          <PushButton>
+            <TooltipId>sync_enabled</TooltipId>
+            <ObjectName>PadSmallButton</ObjectName>
+            <Size>0me,18f</Size>
+            <NumberStates>2</NumberStates>
+            <State>
+              <Number>0</Number>
+              <Text>SYNC</Text>
+            </State>
+            <State>
+              <Number>1</Number>
+              <Text>SYNC</Text>
+            </State>
+            <Connection>
+              <ConfigKey><Variable name="Group"/>,sync_enabled</ConfigKey>
+              <ButtonState>LeftButton</ButtonState>
+            </Connection>
+          </PushButton>
+
+          <PushButton>
+            <TooltipId>eject</TooltipId>
+            <ObjectName>PadSmallButton</ObjectName>
+            <Size>0me,18f</Size>
+            <NumberStates>1</NumberStates>
+            <State>
+              <Number>0</Number>
+              <Text>EJECT</Text>
+            </State>
+            <Connection>
+              <ConfigKey><Variable name="Group"/>,eject</ConfigKey>
+              <ButtonState>LeftButton</ButtonState>
+            </Connection>
+          </PushButton>
+
+        </Children>
+      </WidgetGroup>
+
+    </Children>
+  </WidgetGroup>
+</Template>

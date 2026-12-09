@@ -1,6 +1,9 @@
 #include "preferences/dialog/dlgprefsound.h"
 
 #include <QBoxLayout>
+#include <QGridLayout>
+#include <QFrame>
+#include <QComboBox>
 #include <QCheckBox>
 #include <QGroupBox>
 #include <QMessageBox>
@@ -623,6 +626,76 @@ void DlgPrefSound::slotApply() {
 
 QUrl DlgPrefSound::helpUrl() const {
     return QUrl(MIXXX_MANUAL_SOUND_URL);
+}
+
+void DlgPrefSound::applyCardLayout() {
+    struct Section {
+        int firstRow;
+        int lastRow;
+    };
+    // Output device, quality and mixing, latency
+    constexpr Section sections[] = {{0, 4}, {5, 7}, {8, 13}};
+
+    verticalLayout_2->setSpacing(16);
+    int insertAt = 0;
+    for (const Section& section : sections) {
+        auto* pCard = new QFrame(this);
+        pCard->setObjectName(QStringLiteral("prefCard"));
+        auto* pGrid = new QGridLayout(pCard);
+        pGrid->setContentsMargins(20, 4, 20, 4);
+        pGrid->setVerticalSpacing(0);
+        pGrid->setHorizontalSpacing(16);
+        pGrid->setColumnMinimumWidth(0, 220);
+        pGrid->setColumnStretch(1, 1);
+
+        int outRow = 0;
+        for (int row = section.firstRow; row <= section.lastRow; ++row) {
+            QLayoutItem* pItem0 = gridLayout->itemAtPosition(row, 0);
+            QLayoutItem* pItem1 = gridLayout->itemAtPosition(row, 1);
+            if (!pItem0 && !pItem1) {
+                continue;
+            }
+            // Take the pointers first: removing an item invalidates it
+            QWidget* pWidget0 = pItem0 ? pItem0->widget() : nullptr;
+            QWidget* pWidget1 = pItem1 ? pItem1->widget() : nullptr;
+            QLayout* pLayout0 = pItem0 ? pItem0->layout() : nullptr;
+            QLayout* pLayout1 = pItem1 ? pItem1->layout() : nullptr;
+
+            if (outRow > 0) {
+                auto* pDivider = new QFrame(pCard);
+                pDivider->setObjectName(QStringLiteral("prefDivider"));
+                pDivider->setFixedHeight(1);
+                pGrid->addWidget(pDivider, outRow++, 0, 1, 2);
+            }
+            pGrid->setRowMinimumHeight(outRow, 46);
+
+            if (pWidget0) {
+                gridLayout->removeWidget(pWidget0);
+                pGrid->addWidget(pWidget0, outRow, 0);
+            } else if (pLayout0) {
+                gridLayout->removeItem(pLayout0);
+                pGrid->addLayout(pLayout0, outRow, 0);
+            }
+            if (pWidget1) {
+                gridLayout->removeWidget(pWidget1);
+                pGrid->addWidget(pWidget1, outRow, 1);
+            } else if (pLayout1) {
+                gridLayout->removeItem(pLayout1);
+                pGrid->addLayout(pLayout1, outRow, 1);
+            }
+            ++outRow;
+        }
+        verticalLayout_2->insertWidget(insertAt++, pCard);
+    }
+
+    // Let the combo boxes shrink so that the page fits the available width
+    const auto comboBoxes = findChildren<QComboBox*>();
+    for (QComboBox* pComboBox : comboBoxes) {
+        pComboBox->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+        pComboBox->setMinimumContentsLength(8);
+    }
+    // The longest entries ("Rubberband (fast, medium quality)") must not be cut
+    keylockComboBox->setMinimumContentsLength(26);
 }
 
 void DlgPrefSound::selectIOTab(mixxx::preferences::SoundHardwareTab tab) {

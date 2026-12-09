@@ -1,10 +1,26 @@
 #include "mixxxmainwindow.h"
 
+#ifdef Q_OS_WIN
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+// windows.h must come first
+#include <dwmapi.h>
+#include <windowsx.h>
+
+#ifdef _MSC_VER
+#pragma comment(lib, "dwmapi.lib")
+#endif
+#endif
+
+#include <QAbstractButton>
 #include <QCheckBox>
 #include <QCloseEvent>
 #include <QDebug>
 #include <QFileDialog>
 #include <QOpenGLContext>
+#include <QPainter>
 #include <QUrl>
 
 #if defined(__LINUX__) && !defined(__ANDROID__)
@@ -31,6 +47,8 @@
 #include "broadcast/broadcastmanager.h"
 #endif
 #include "control/controlindicatortimer.h"
+#include "control/controlpushbutton.h"
+#include "widget/wpushbutton.h"
 #include "library/library.h"
 #include "library/library_decl.h"
 #include "library/library_prefs.h"
@@ -122,6 +140,9 @@ MixxxMainWindow::MixxxMainWindow(std::shared_ptr<mixxx::CoreServices> pCoreServi
     m_pLaunchImage = m_pSkinLoader->loadLaunchImage(this);
     m_pCentralWidget = (QWidget*)m_pLaunchImage;
     setCentralWidget(m_pCentralWidget);
+#ifdef Q_OS_WIN
+    updateCaptionButtons();
+#endif
 
     show();
 
@@ -318,6 +339,18 @@ void MixxxMainWindow::initialize() {
             Qt::DirectConnection);
 #endif
 
+    // Allow skins to open the preferences dialog with a button.
+    m_pShowPreferences = std::make_unique<ControlPushButton>(
+            ConfigKey("[Master]", "show_preferences"));
+    connect(m_pShowPreferences.get(),
+            &ControlObject::valueChanged,
+            this,
+            [this](double value) {
+                if (value > 0.0) {
+                    slotOptionsPreferences();
+                }
+            });
+
     // Connect signals to the menubar. Should be done before emit skinLoaded.
     connectMenuBar();
 
@@ -387,6 +420,9 @@ void MixxxMainWindow::initialize() {
     // million different variables the first waveform may be horribly
     // corrupted. See bug 521509 -- bkgood ?? -- vrince
     setCentralWidget(m_pCentralWidget);
+#ifdef Q_OS_WIN
+    updateCaptionButtons();
+#endif
 
 #ifndef __APPLE__
     // Ask for permission to auto-hide the menu bar if applicable.
@@ -1366,6 +1402,9 @@ void MixxxMainWindow::rebootMixxxView() {
     m_pMenuBar->setStyleSheet(m_pCentralWidget->styleSheet());
 
     setCentralWidget(m_pCentralWidget);
+#ifdef Q_OS_WIN
+    updateCaptionButtons();
+#endif
 #ifdef __LINUX__
     // don't adjustSize() on Linux as this wouldn't use the entire available area
     // to paint the new skin with X11
@@ -1516,6 +1555,272 @@ bool MixxxMainWindow::eventFilter(QObject* obj, QEvent* event) {
     // standard event processing
     return QMainWindow::eventFilter(obj, event);
 }
+
+#ifdef Q_OS_WIN
+// Draws the minimize/maximize/close glyphs. The system still handles the mouse
+// input (tooltips, snap layouts, clicks) through the non-client hit testing,
+// but it cannot paint them because the skin covers the whole client area.
+class CaptionButtonsOverlay : public QWidget {
+  public:
+    explicit CaptionButtonsOverlay(QWidget* pParent)
+            : QWidget(pParent) {
+        setAttribute(Qt::WA_TransparentForMouseEvents);
+        setAttribute(Qt::WA_NoSystemBackground);
+    }
+
+    void setHover(int hitTest) {
+        if (m_hover != hitTest) {
+            m_hover = hitTest;
+            update();
+        }
+    }
+
+  protected:
+    void paintEvent(QPaintEvent*) override {
+        const QColor red(214, 20, 30);
+        const int w = width() / 3;
+        const int h = height();
+        const bool maximized = window()->isMaximized();
+        QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing);
+
+        for (int i = 0; i < 3; ++i) {
+            const int hit = i == 0 ? HTMINBUTTON : (i == 1 ? HTMAXBUTTON : HTCLOSE);
+            const bool hovered = m_hover == hit;
+            const QRect r(i * w, 0, w, h);
+            if (hovered) {
+                p.fillRect(r, hit == HTCLOSE ? red : QColor(255, 255, 255, 35));
+            }
+            p.setPen(QPen(hovered && hit == HTCLOSE ? Qt::white : red, 1.4));
+            p.setBrush(Qt::NoBrush);
+            const QPointF c = r.center() + QPointF(0.5, 0.5);
+            constexpr qreal s = 5.0;
+            if (hit == HTMINBUTTON) {
+                p.drawLine(QPointF(c.x() - s, c.y()), QPointF(c.x() + s, c.y()));
+            } else if (hit == HTMAXBUTTON) {
+                if (maximized) {
+                    p.drawRect(QRectF(c.x() - s + 2, c.y() - s, 2 * s - 2, 2 * s - 2));
+                    p.drawRect(QRectF(c.x() - s, c.y() - s + 2, 2 * s - 2, 2 * s - 2));
+                } else {
+                    p.drawRect(QRectF(c.x() - s, c.y() - s, 2 * s, 2 * s));
+                }
+            } else {
+                p.drawLine(QPointF(c.x() - s, c.y() - s), QPointF(c.x() + s, c.y() + s));
+                p.drawLine(QPointF(c.x() - s, c.y() + s), QPointF(c.x() + s, c.y() - s));
+            }
+        }
+    }
+
+  private:
+    int m_hover = 0;
+};
+#endif
+
+#ifdef Q_OS_WIN
+namespace {
+// GetDpiForWindow/GetSystemMetricsForDpi need Windows 10 1607. The minimum
+// Windows API version of the build is older, so load them dynamically.
+UINT windowDpi(HWND hwnd) {
+    using GetDpiForWindowFn = UINT(WINAPI*)(HWND);
+    static const auto pFn = reinterpret_cast<GetDpiForWindowFn>(
+            GetProcAddress(GetModuleHandleW(L"user32.dll"), "GetDpiForWindow"));
+    return pFn ? pFn(hwnd) : 96;
+}
+
+int systemMetricForDpi(int index, UINT dpi) {
+    using GetSystemMetricsForDpiFn = int(WINAPI*)(int, UINT);
+    static const auto pFn = reinterpret_cast<GetSystemMetricsForDpiFn>(
+            GetProcAddress(GetModuleHandleW(L"user32.dll"), "GetSystemMetricsForDpi"));
+    return pFn ? pFn(index, dpi) : GetSystemMetrics(index);
+}
+} // namespace
+
+void MixxxMainWindow::applyCustomWindowFrame() {
+    const HWND hwnd = reinterpret_cast<HWND>(winId());
+
+    // Extend the frame into the client area so that the system keeps drawing
+    // the caption buttons on top of our content.
+    // The frame must cover the whole title bar height, otherwise the system
+    // does not draw the caption buttons.
+    const UINT dpi = windowDpi(hwnd);
+    const int titleBarHeight = systemMetricForDpi(SM_CYCAPTION, dpi) +
+            systemMetricForDpi(SM_CYFRAME, dpi) +
+            systemMetricForDpi(SM_CXPADDEDBORDER, dpi);
+    const MARGINS margins = {0, 0, titleBarHeight, 0};
+    DwmExtendFrameIntoClientArea(hwnd, &margins);
+
+    // Dark title bar: DWMWA_USE_IMMERSIVE_DARK_MODE (20) and DWMWA_CAPTION_COLOR (35)
+    const BOOL dark = TRUE;
+    DwmSetWindowAttribute(hwnd, 20, &dark, sizeof(dark));
+    const COLORREF black = 0x00000000;
+    DwmSetWindowAttribute(hwnd, 35, &black, sizeof(black));
+
+    // Make Windows recalculate the frame (WM_NCCALCSIZE)
+    SetWindowPos(hwnd,
+            nullptr,
+            0,
+            0,
+            0,
+            0,
+            SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+}
+
+void MixxxMainWindow::updateCaptionButtons() {
+    if (!m_customFrameApplied) {
+        return;
+    }
+    if (!m_pCaptionButtons) {
+        m_pCaptionButtons = new CaptionButtonsOverlay(this);
+    }
+    if (isFullScreen()) {
+        m_pCaptionButtons->hide();
+        return;
+    }
+    const HWND hwnd = reinterpret_cast<HWND>(winId());
+    // DWMWA_CAPTION_BUTTON_BOUNDS (5): the area of the caption buttons,
+    // relative to the top left corner of the window
+    RECT bounds = {};
+    if (FAILED(DwmGetWindowAttribute(hwnd, 5, &bounds, sizeof(bounds))) ||
+            bounds.right <= bounds.left) {
+        m_pCaptionButtons->hide();
+        return;
+    }
+    RECT windowRect;
+    GetWindowRect(hwnd, &windowRect);
+    POINT topLeft = {windowRect.left + bounds.left, windowRect.top + bounds.top};
+    POINT bottomRight = {windowRect.left + bounds.right, windowRect.top + bounds.bottom};
+    ScreenToClient(hwnd, &topLeft);
+    ScreenToClient(hwnd, &bottomRight);
+    const qreal ratio = devicePixelRatioF();
+    const QRect geometry(
+            QPoint(qRound(topLeft.x / ratio), qRound(topLeft.y / ratio)),
+            QPoint(qRound(bottomRight.x / ratio), qRound(bottomRight.y / ratio)));
+    m_pCaptionButtons->setGeometry(geometry);
+    m_pCaptionButtons->show();
+    m_pCaptionButtons->raise();
+    m_pCaptionButtons->update();
+}
+
+void MixxxMainWindow::resizeEvent(QResizeEvent* pEvent) {
+    QMainWindow::resizeEvent(pEvent);
+    updateCaptionButtons();
+}
+
+void MixxxMainWindow::changeEvent(QEvent* pEvent) {
+    QMainWindow::changeEvent(pEvent);
+    if (pEvent->type() == QEvent::WindowStateChange) {
+        updateCaptionButtons();
+    }
+}
+
+void MixxxMainWindow::showEvent(QShowEvent* pEvent) {
+    QMainWindow::showEvent(pEvent);
+    if (!m_customFrameApplied) {
+        m_customFrameApplied = true;
+        applyCustomWindowFrame();
+    }
+    updateCaptionButtons();
+}
+
+bool MixxxMainWindow::nativeEvent(
+        const QByteArray& eventType, void* pMessage, qintptr* pResult) {
+    if (eventType != "windows_generic_MSG" || !m_customFrameApplied || isFullScreen()) {
+        return QMainWindow::nativeEvent(eventType, pMessage, pResult);
+    }
+    MSG* pMsg = static_cast<MSG*>(pMessage);
+    const HWND hwnd = pMsg->hwnd;
+
+    // The system draws and hit-tests the caption buttons
+    if (pMsg->message == WM_NCMOUSELEAVE && m_pCaptionButtons) {
+        m_pCaptionButtons->setHover(0);
+    }
+    LRESULT dwmResult = 0;
+    if (DwmDefWindowProc(hwnd, pMsg->message, pMsg->wParam, pMsg->lParam, &dwmResult)) {
+        if (pMsg->message == WM_NCHITTEST && m_pCaptionButtons) {
+            const bool onButton = dwmResult == HTMINBUTTON || dwmResult == HTMAXBUTTON ||
+                    dwmResult == HTCLOSE;
+            m_pCaptionButtons->setHover(onButton ? static_cast<int>(dwmResult) : 0);
+        }
+        *pResult = dwmResult;
+        return true;
+    }
+    if (pMsg->message == WM_NCHITTEST && m_pCaptionButtons) {
+        m_pCaptionButtons->setHover(0);
+    }
+
+    const UINT dpi = windowDpi(hwnd);
+    const int frame = systemMetricForDpi(SM_CYFRAME, dpi) +
+            systemMetricForDpi(SM_CXPADDEDBORDER, dpi);
+
+    switch (pMsg->message) {
+    case WM_NCCALCSIZE: {
+        if (!pMsg->wParam) {
+            break;
+        }
+        auto* pParams = reinterpret_cast<NCCALCSIZE_PARAMS*>(pMsg->lParam);
+        const LONG originalTop = pParams->rgrc[0].top;
+        // Default processing removes the side/bottom borders and the title bar
+        const LRESULT res = DefWindowProcW(hwnd, WM_NCCALCSIZE, pMsg->wParam, pMsg->lParam);
+        if (res != 0) {
+            *pResult = res;
+            return true;
+        }
+        // Keep the title bar area as part of the client area
+        pParams->rgrc[0].top = originalTop;
+        if (IsZoomed(hwnd)) {
+            // A maximized window extends beyond the screen by the frame size
+            pParams->rgrc[0].top += frame;
+        }
+        *pResult = 0;
+        return true;
+    }
+    case WM_NCHITTEST: {
+        const LONG x = GET_X_LPARAM(pMsg->lParam);
+        const LONG y = GET_Y_LPARAM(pMsg->lParam);
+        RECT windowRect;
+        GetWindowRect(hwnd, &windowRect);
+        const bool maximized = IsZoomed(hwnd);
+
+        // The top resize border is no longer provided by the system
+        if (!maximized && y >= windowRect.top && y < windowRect.top + frame) {
+            if (x < windowRect.left + frame) {
+                *pResult = HTTOPLEFT;
+            } else if (x >= windowRect.right - frame) {
+                *pResult = HTTOPRIGHT;
+            } else {
+                *pResult = HTTOP;
+            }
+            return true;
+        }
+
+        // The top strip of the skin acts as title bar, except over buttons
+        const int titleHeight = systemMetricForDpi(SM_CYCAPTION, dpi) + frame;
+        if (y >= windowRect.top && y < windowRect.top + titleHeight &&
+                x >= windowRect.left + frame && x < windowRect.right - frame) {
+            POINT clientPoint = {x, y};
+            ScreenToClient(hwnd, &clientPoint);
+            const qreal ratio = devicePixelRatioF();
+            const QPoint localPos(static_cast<int>(clientPoint.x / ratio),
+                    static_cast<int>(clientPoint.y / ratio));
+            for (QWidget* pWidget = childAt(localPos); pWidget && pWidget != this;
+                    pWidget = pWidget->parentWidget()) {
+                if (qobject_cast<WPushButton*>(pWidget) ||
+                        qobject_cast<QAbstractButton*>(pWidget)) {
+                    *pResult = HTCLIENT;
+                    return true;
+                }
+            }
+            *pResult = HTCAPTION;
+            return true;
+        }
+        break;
+    }
+    default:
+        break;
+    }
+    return QMainWindow::nativeEvent(eventType, pMessage, pResult);
+}
+#endif // Q_OS_WIN
 
 void MixxxMainWindow::closeEvent(QCloseEvent *event) {
     // WARNING: We can receive a CloseEvent while only partially

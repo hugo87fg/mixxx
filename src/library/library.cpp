@@ -1,4 +1,5 @@
 #include "library/library.h"
+#include "widget/wfoldershortcuts.h"
 
 #include <QApplication>
 #include <QDir>
@@ -341,6 +342,13 @@ void Library::bindSearchboxWidget(WSearchLineEdit* pSearchboxWidget) {
             &WSearchLineEdit::setLibraryFocus,
             m_pLibraryControl,
             &LibraryControl::setLibraryFocus);
+}
+
+void Library::bindFolderShortcutsWidget(WFolderShortcuts* pFolderShortcuts) {
+    connect(pFolderShortcuts,
+            &WFolderShortcuts::openFolder,
+            m_pBrowseFeature,
+            &BrowseFeature::showFolder);
 }
 
 void Library::bindSidebarWidget(WLibrarySidebar* pSidebarWidget) {

@@ -231,6 +231,20 @@ bool ProxyTrackModel::setModelSetting(const QString& name, const QVariant& value
     return m_pTrackModel->setModelSetting(name, value);
 }
 
+QString ProxyTrackModel::getSharedModelSetting(const QString& name) {
+    if (m_pTrackModel == nullptr) {
+        return QString();
+    }
+    return m_pTrackModel->getSharedModelSetting(name);
+}
+
+bool ProxyTrackModel::setSharedModelSetting(const QString& name, const QVariant& value) {
+    if (m_pTrackModel == nullptr) {
+        return false;
+    }
+    return m_pTrackModel->setSharedModelSetting(name, value);
+}
+
 void ProxyTrackModel::sort(int column, Qt::SortOrder order) {
     if (m_pTrackModel && m_pTrackModel->isColumnSortable(column)) {
         QSortFilterProxyModel::sort(column, order);

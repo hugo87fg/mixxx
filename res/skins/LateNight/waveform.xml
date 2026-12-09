@@ -170,6 +170,14 @@
       </WidgetGroup><!-- StemControls -->
 
 
+      <!-- Deck number, to tell the waveforms apart -->
+      <Label>
+        <ObjectName>WaveformDeckLabel</ObjectName>
+        <Text><Variable name="ChanNum"/></Text>
+        <Size>26f,0me</Size>
+        <Alignment>center</Alignment>
+      </Label>
+
       <WidgetGroup>
         <ObjectName>WaveformBox<Variable name="ChanNum"/></ObjectName>
         <Layout>horizontal</Layout>

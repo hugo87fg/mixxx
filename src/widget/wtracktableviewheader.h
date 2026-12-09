@@ -33,7 +33,9 @@ public:
     QString saveState() const;
     // Apply the state to the provided view.  The data in the object may be
     // changed if the header format has changed.
-    void restoreState(WTrackTableViewHeader* pHeaders);
+    void restoreState(WTrackTableViewHeader* pHeaders, bool sharedLayout = false);
+    // Only apply the sort indicator of this state (columns are per model)
+    void restoreSortIndicator(WTrackTableViewHeader* pHeaders);
 
     // returns false if no headers are listed to be shown.
     bool healthy() const {

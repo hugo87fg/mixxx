@@ -7,6 +7,16 @@
 
       <Template src="skins:LateNight/fx/assign_buttons.xml"/>
 
+      <WidgetGroup><Size>8f,0min</Size></WidgetGroup>
+
+      <!-- Deck number, to tell the decks apart -->
+      <Label>
+        <ObjectName>DeckNumberLabel</ObjectName>
+        <Text>DECK <Variable name="ChanNum"/></Text>
+        <Size>64f,18f</Size>
+        <Alignment>left</Alignment>
+      </Label>
+
       <WidgetGroup><Size>2f,0min</Size></WidgetGroup>
 
       <WidgetGroup>

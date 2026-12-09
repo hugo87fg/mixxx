@@ -44,6 +44,14 @@ const QString kHideMenuBarKey = QStringLiteral("hide_menubar");
 // TODO move these to a common *_defs.h file, some are also used by e.g. MixxxMainWindow
 const bool kStartInFullscreenDefault = false;
 const bool kHideMenuBarDefault = true;
+const ConfigKey kSpinnyKey = ConfigKey(QStringLiteral("[Skin]"), QStringLiteral("show_spinnies"));
+const bool kSpinnyDefault = true;
+
+// The Spinny (spinning vinyl) can be toggled in the settings of the LateNight skins
+bool skinHasSpinnyOption(const QString& skinName) {
+    return skinName == QStringLiteral("LateNight") ||
+            skinName.startsWith(QStringLiteral("LateNight ("));
+}
 
 } // namespace
 
@@ -61,6 +69,11 @@ DlgPrefInterface::DlgPrefInterface(
           m_minScaleFactor(1.0),
           m_dDevicePixelRatio(1.0) {
     setupUi(this);
+
+    // Option of the LateNight skin to hide the spinning vinyl of the decks
+    m_pCheckBoxSpinny = new QCheckBox(tr("Show spinning vinyl (Spinny) on the decks"), this);
+    skinLayout->insertWidget(skinLayout->indexOf(skinPreviewLabel), m_pCheckBoxSpinny);
+    m_pCheckBoxSpinny->hide();
 
     updateScreenMetrics();
 
@@ -362,6 +375,7 @@ void DlgPrefInterface::slotUpdate() {
         }
         ComboBoxSkinconf->setCurrentIndex(ComboBoxSkinconf->findData(m_skinNameOnUpdate));
         slotUpdateSchemes();
+        updateSpinnyOption();
     }
 
     m_localeOnUpdate = m_pConfig->getValue(ConfigKey(kConfigGroup, kLocaleKey));
@@ -519,12 +533,40 @@ void DlgPrefInterface::slotSetSkin(int) {
     slotUpdateSchemes();
     slotSetSkinDescription();
     slotSetSkinPreview();
+    updateSpinnyOption();
+}
+
+void DlgPrefInterface::updateSpinnyOption() {
+    if (!m_pSkin || !skinHasSpinnyOption(m_pSkin->name())) {
+        m_pCheckBoxSpinny->hide();
+        return;
+    }
+    // If the skin is currently loaded, the control holds the live value.
+    // Otherwise use the value stored in the config.
+    const ControlObject* pControl = ControlObject::getControl(
+            kSpinnyKey, ControlFlag::NoWarnIfMissing);
+    const bool checked = pControl
+            ? pControl->toBool()
+            : m_pConfig->getValue(kSpinnyKey, kSpinnyDefault);
+    m_pCheckBoxSpinny->setChecked(checked);
+    m_pCheckBoxSpinny->show();
 }
 
 void DlgPrefInterface::slotApply() {
     if (m_pSkinLoader) {
         m_pConfig->set(ConfigKey(kConfigGroup, kResizableSkinKey), m_pSkin->name());
         m_pConfig->set(ConfigKey(kConfigGroup, kSchemeKey), m_colorScheme);
+    }
+
+    if (m_pSkin && skinHasSpinnyOption(m_pSkin->name())) {
+        const bool showSpinny = m_pCheckBoxSpinny->isChecked();
+        m_pConfig->setValue(kSpinnyKey, showSpinny);
+        // Update the running skin right away if it is loaded
+        ControlObject* pControl = ControlObject::getControl(
+                kSpinnyKey, ControlFlag::NoWarnIfMissing);
+        if (pControl) {
+            pControl->set(showSpinny ? 1.0 : 0.0);
+        }
     }
 
     QString locale = ComboBoxLocale->currentData().toString();

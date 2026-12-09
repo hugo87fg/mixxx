@@ -70,6 +70,7 @@
 #include "widget/wraterange.h"
 #include "widget/wrecordingduration.h"
 #include "widget/wscrollable.h"
+#include "widget/wfoldershortcuts.h"
 #include "widget/wsearchlineedit.h"
 #include "widget/wsingletoncontainer.h"
 #include "widget/wsizeawarestack.h"
@@ -606,6 +607,8 @@ QList<QWidget*> LegacySkinParser::parseNode(const QDomElement& node) {
         result = wrapWidget(parseCoverArt(node));
     } else if (nodeName == "SearchBox") {
         result = wrapWidget(parseSearchBox(node));
+    } else if (nodeName == "FolderShortcuts") {
+        result = wrapWidget(parseFolderShortcuts(node));
     } else if (nodeName == "WidgetGroup") {
         result = wrapWidget(parseWidgetGroup(node));
     } else if (nodeName == "TrackWidgetGroup") {
@@ -1573,6 +1576,14 @@ QWidget* LegacySkinParser::parseSearchBox(const QDomElement& node) {
     m_pLibrary->bindSearchboxWidget(pLineEditSearch);
 
     return pLineEditSearch;
+}
+
+QWidget* LegacySkinParser::parseFolderShortcuts(const QDomElement& node) {
+    auto* pFolderShortcuts = new WFolderShortcuts(m_pParent, m_pConfig);
+    commonWidgetSetup(node, pFolderShortcuts, false);
+    pFolderShortcuts->setup(node, *m_pContext);
+    m_pLibrary->bindFolderShortcutsWidget(pFolderShortcuts);
+    return pFolderShortcuts;
 }
 
 QWidget* LegacySkinParser::parseCoverArt(const QDomElement& node) {

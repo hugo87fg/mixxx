@@ -1,3 +1,8 @@
+#include <QApplication>
+#include <QDrag>
+#include <QFileInfo>
+#include <QMimeData>
+#include "widget/wfoldershortcuts.h"
 #include "widget/wlibrarysidebar.h"
 
 #include <QHeaderView>
@@ -360,7 +365,34 @@ void WLibrarySidebar::mousePressEvent(QMouseEvent* pEvent) {
     if (pEvent->buttons().testFlag(Qt::RightButton)) {
         return;
     }
+    if (pEvent->button() == Qt::LeftButton) {
+        m_dragStartPos = pEvent->pos();
+    }
     QTreeView::mousePressEvent(pEvent);
+}
+
+void WLibrarySidebar::mouseMoveEvent(QMouseEvent* pEvent) {
+    // Drag a folder (e.g. of the Computer feature) to a folder shortcut button
+    if (pEvent->buttons().testFlag(Qt::LeftButton) &&
+            (pEvent->pos() - m_dragStartPos).manhattanLength() >=
+                    QApplication::startDragDistance()) {
+        const QModelIndex index = indexAt(m_dragStartPos);
+        if (index.isValid() && index.parent().isValid()) {
+            const QVariant data = index.data(SidebarModel::DataRole);
+            if (data.typeId() == QMetaType::QString) {
+                const QString path = data.toString();
+                if (!path.isEmpty() && QFileInfo(path).isDir()) {
+                    auto* pMimeData = new QMimeData();
+                    pMimeData->setData(QLatin1String(kFolderDragMimeType), path.toUtf8());
+                    auto* pDrag = new QDrag(this);
+                    pDrag->setMimeData(pMimeData);
+                    pDrag->exec(Qt::CopyAction);
+                    return;
+                }
+            }
+        }
+    }
+    QTreeView::mouseMoveEvent(pEvent);
 }
 
 void WLibrarySidebar::focusInEvent(QFocusEvent* pEvent) {

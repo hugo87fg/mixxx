@@ -18,6 +18,7 @@
 class AnalysisFeature;
 class AutoDJFeature;
 class BrowseFeature;
+class WFolderShortcuts;
 class ControlObject;
 class CrateFeature;
 class LibraryControl;
@@ -69,6 +70,7 @@ class Library: public QObject {
 
     void bindSearchboxWidget(WSearchLineEdit* pSearchboxWidget);
     void bindSidebarWidget(WLibrarySidebar* sidebarWidget);
+    void bindFolderShortcutsWidget(WFolderShortcuts* pFolderShortcuts);
     void bindLibraryWidget(WLibrary* libraryWidget,
                     KeyboardEventFilter* pKeyboard);
 

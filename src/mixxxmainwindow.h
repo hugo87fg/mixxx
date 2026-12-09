@@ -9,7 +9,9 @@
 #include "track/track_decl.h"
 #include "util/parented_ptr.h"
 
+class CaptionButtonsOverlay;
 class ControlObject;
+class ControlPushButton;
 class DlgDeveloperTools;
 class DlgPreferences;
 class DlgKeywheel;
@@ -103,8 +105,24 @@ class MixxxMainWindow : public QMainWindow {
     /// Event filter to block certain events (eg. tooltips if tooltips are disabled)
     bool eventFilter(QObject *obj, QEvent *event) override;
     void closeEvent(QCloseEvent *event) override;
+#ifdef Q_OS_WIN
+    void showEvent(QShowEvent* pEvent) override;
+    void resizeEvent(QResizeEvent* pEvent) override;
+    void changeEvent(QEvent* pEvent) override;
+    bool nativeEvent(const QByteArray& eventType, void* pMessage, qintptr* pResult) override;
+#endif
 
   private:
+#ifdef Q_OS_WIN
+    /// Draw the skin up to the top of the window, in place of the system title
+    /// bar, and make the title bar dark. The system still draws the
+    /// minimize/maximize/close buttons.
+    void applyCustomWindowFrame();
+    /// Position the red minimize/maximize/close glyphs drawn over the skin
+    void updateCaptionButtons();
+    bool m_customFrameApplied = false;
+    CaptionButtonsOverlay* m_pCaptionButtons = nullptr;
+#endif
     void initializeWindow();
     void checkDirectRendering();
 
@@ -150,6 +168,8 @@ class MixxxMainWindow : public QMainWindow {
     DlgDeveloperTools* m_pDeveloperToolsDlg;
 
     DlgPreferences* m_pPrefDlg;
+    // Lets skins open the preferences dialog via [Master],show_preferences
+    std::unique_ptr<ControlPushButton> m_pShowPreferences;
     parented_ptr<DlgKeywheel> m_pKeywheel;
 
 #ifdef __ENGINEPRIME__

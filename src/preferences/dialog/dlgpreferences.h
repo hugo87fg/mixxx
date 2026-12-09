@@ -3,6 +3,7 @@
 #include <QDialog>
 #include <QDir>
 #include <QEvent>
+#include <QLabel>
 #include <QRect>
 #include <QStringList>
 #include <memory>
@@ -101,6 +102,9 @@ class DlgPreferences : public QDialog, public Ui::DlgPreferencesDlg {
     QRect getDefaultGeometry();
 
     QAbstractButton* m_pApplyButton;
+    QLabel* m_pPageTitleLabel = nullptr;
+    QLabel* m_pPageSubtitleLabel = nullptr;
+    bool m_darkDesign = false;
     QAbstractButton* m_pAcceptButton;
 
     QStringList m_geometry;

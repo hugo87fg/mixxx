@@ -216,6 +216,18 @@ class TrackModel {
         return settings.setValue(key, value);
     }
 
+    /// Settings that are shared by all track models (e.g. the column layout),
+    /// in contrast to getModelSetting()/setModelSetting() which are per model.
+    virtual QString getSharedModelSetting(const QString& name) {
+        SettingsDAO settings(m_db);
+        return settings.getValue(QStringLiteral("library_shared.") + name);
+    }
+
+    virtual bool setSharedModelSetting(const QString& name, const QVariant& value) {
+        SettingsDAO settings(m_db);
+        return settings.setValue(QStringLiteral("library_shared.") + name, value);
+    }
+
     virtual int defaultSortColumn() const {
         return m_iDefaultSortColumn;
     }

@@ -46,6 +46,8 @@ class BrowseFeature : public LibraryFeature {
     void slotRefreshDirectoryTree();
     void activate() override;
     void activateChild(const QModelIndex& index) override;
+    /// Show the tracks of a folder, e.g. from a folder shortcut button
+    void showFolder(const QString& path);
     void onRightClickChild(const QPoint& globalPos, const QModelIndex& index) override;
     void onLazyChildExpandation(const QModelIndex& index) override;
     void slotLibraryScanStarted();

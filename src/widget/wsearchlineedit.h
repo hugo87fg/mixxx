@@ -1,6 +1,9 @@
 #pragma once
 
 #include <QComboBox>
+#include <QList>
+#include <QPair>
+#include <QString>
 #include <QTimer>
 
 #include "library/library_decl.h"
@@ -104,6 +107,19 @@ class WSearchLineEdit : public QComboBox, public WBaseWidget {
 
     QString getSearchText() const;
 
+    /// Field filter of the search ("" = all fields): the typed text is only
+    /// searched in this field. It is kept when switching between library
+    /// views and between sessions.
+    using FieldOption = QPair<QString, QString>; // query field, display name
+    QList<FieldOption> searchFieldOptions() const;
+    void setSearchField(const QString& field);
+    void updateFieldButton();
+    int fieldButtonWidth() const;
+    /// Adds the field filter to the text that is sent to the library
+    QString applySearchField(const QString& text) const;
+    /// Removes the field filter again from a restored search text
+    QString stripSearchField(const QString& text) const;
+
     // Update the displayed text without (re-)starting the timer
     void setTextBlockSignals(const QString& text);
 
@@ -113,6 +129,8 @@ class WSearchLineEdit : public QComboBox, public WBaseWidget {
 
     parented_ptr<QCompleter> m_completer;
     parented_ptr<QToolButton> const m_clearButton;
+    parented_ptr<QToolButton> const m_fieldButton;
+    QString m_searchField;
 
     QTimer m_debouncingTimer;
     QTimer m_saveTimer;

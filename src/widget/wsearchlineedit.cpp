@@ -9,6 +9,9 @@
 #include <QShortcut>
 #include <QSizePolicy>
 #include <QStringLiteral>
+#include <QAction>
+#include <QActionGroup>
+#include <QMenu>
 #include <QToolButton>
 
 #include "moc_wsearchlineedit.cpp"
@@ -88,6 +91,7 @@ WSearchLineEdit::WSearchLineEdit(QWidget* pParent, UserSettingsPointer pConfig)
           m_pConfig(pConfig),
           m_completer(make_parented<QCompleter>(this)),
           m_clearButton(make_parented<QToolButton>(this)),
+          m_fieldButton(make_parented<QToolButton>(this)),
           m_queryEmitted(false) {
     qRegisterMetaType<FocusWidget>("FocusWidget");
     setAcceptDrops(false);
@@ -122,6 +126,43 @@ WSearchLineEdit::WSearchLineEdit(QWidget* pParent, UserSettingsPointer pConfig)
             this,
             &WSearchLineEdit::slotClearSearch);
 
+    // Drop-down inside the search box to choose the field that is searched
+    m_fieldButton->setCursor(Qt::ArrowCursor);
+    m_fieldButton->setObjectName(QStringLiteral("SearchFieldButton"));
+    m_fieldButton->setPopupMode(QToolButton::InstantPopup);
+    m_fieldButton->setToolButtonStyle(Qt::ToolButtonTextOnly);
+    m_fieldButton->setFocusPolicy(Qt::NoFocus);
+    m_fieldButton->setToolTip(tr("Search only in the selected field"));
+    m_fieldButton->setStyleSheet(QStringLiteral(
+            "QToolButton { image: none; border: 0; background: transparent; padding: 0 8px;"
+            " color: #d6141e; font-weight: 600; }"
+            "QToolButton::menu-indicator { image: none; width: 0; }"));
+    auto* pFieldMenu = new QMenu(m_fieldButton);
+    auto* pFieldGroup = new QActionGroup(pFieldMenu);
+    pFieldGroup->setExclusive(true);
+    const QList<FieldOption> fieldOptions = searchFieldOptions();
+    for (const FieldOption& option : fieldOptions) {
+        QAction* pAction = pFieldMenu->addAction(option.second);
+        pAction->setCheckable(true);
+        pAction->setData(option.first);
+        pFieldGroup->addAction(pAction);
+    }
+    m_fieldButton->setMenu(pFieldMenu);
+    connect(pFieldGroup, &QActionGroup::triggered, this, [this](QAction* pAction) {
+        setSearchField(pAction->data().toString());
+    });
+    if (m_pConfig) {
+        const QString savedField = m_pConfig->getValueString(
+                ConfigKey(QStringLiteral("[Library]"), QStringLiteral("SearchField")));
+        for (const FieldOption& option : fieldOptions) {
+            if (option.first == savedField) {
+                m_searchField = savedField;
+                break;
+            }
+        }
+    }
+    updateFieldButton();
+
     // Set up a timer to search after a few hundred milliseconds timeout.  This
     // stops us from thrashing the database if you type really fast.
     m_debouncingTimer.setSingleShot(true);
@@ -146,6 +187,94 @@ WSearchLineEdit::WSearchLineEdit(QWidget* pParent, UserSettingsPointer pConfig)
     loadQueriesFromConfig();
 
     refreshState();
+}
+
+QList<WSearchLineEdit::FieldOption> WSearchLineEdit::searchFieldOptions() const {
+    return {
+            {QString(), tr("All")},
+            {QStringLiteral("artist"), tr("Artist")},
+            {QStringLiteral("title"), tr("Title")},
+            {QStringLiteral("album"), tr("Album")},
+            {QStringLiteral("genre"), tr("Genre")},
+            {QStringLiteral("comment"), tr("Comment")},
+            {QStringLiteral("bpm"), tr("BPM")},
+            {QStringLiteral("key"), tr("Key")},
+            {QStringLiteral("year"), tr("Year")},
+    };
+}
+
+int WSearchLineEdit::fieldButtonWidth() const {
+    return m_fieldButton->sizeHint().width();
+}
+
+void WSearchLineEdit::updateFieldButton() {
+    const QList<FieldOption> options = searchFieldOptions();
+    QString label = options.first().second;
+    for (const FieldOption& option : options) {
+        if (option.first == m_searchField) {
+            label = option.second;
+        }
+    }
+    m_fieldButton->setText(label + QStringLiteral(" \u25BE"));
+    const auto actions = m_fieldButton->menu()->actions();
+    for (QAction* pAction : actions) {
+        pAction->setChecked(pAction->data().toString() == m_searchField);
+    }
+    m_fieldButton->resize(fieldButtonWidth(), m_fieldButton->height());
+}
+
+void WSearchLineEdit::setSearchField(const QString& field) {
+    if (m_searchField == field) {
+        return;
+    }
+    m_searchField = field;
+    if (m_pConfig) {
+        m_pConfig->setValue(
+                ConfigKey(QStringLiteral("[Library]"), QStringLiteral("SearchField")),
+                field);
+    }
+    updateFieldButton();
+    // Update the padding of the edit box and the position of the button
+    updateClearAndDropdownButton(currentText());
+    resizeEvent(nullptr);
+    // Run the current text again with the new field
+    if (isEnabled()) {
+        slotTriggerSearch();
+    }
+}
+
+QString WSearchLineEdit::applySearchField(const QString& text) const {
+    const QString trimmed = text.trimmed();
+    // No filter, nothing typed, or the user already uses the advanced syntax
+    // (e.g. "artist:foo bpm:120-130")
+    if (m_searchField.isEmpty() || trimmed.isEmpty() || trimmed.contains(QChar(':'))) {
+        return text;
+    }
+    if (m_searchField == QLatin1String("bpm") || m_searchField == QLatin1String("key") ||
+            m_searchField == QLatin1String("year")) {
+        return m_searchField + QChar(':') + trimmed;
+    }
+    QString phrase = trimmed;
+    phrase.remove(QChar('"'));
+    return m_searchField + QStringLiteral(":\"") + phrase + QChar('"');
+}
+
+QString WSearchLineEdit::stripSearchField(const QString& text) const {
+    if (m_searchField.isEmpty()) {
+        return text;
+    }
+    const QString prefix = m_searchField + QChar(':');
+    if (!text.startsWith(prefix)) {
+        return text;
+    }
+    QString rest = text.mid(prefix.size());
+    if (rest.size() >= 2 && rest.startsWith(QChar('"')) && rest.endsWith(QChar('"'))) {
+        rest = rest.mid(1, rest.size() - 2);
+    }
+    if (rest.contains(QChar(':'))) {
+        return text;
+    }
+    return rest;
 }
 
 WSearchLineEdit::~WSearchLineEdit() {
@@ -281,7 +410,9 @@ void WSearchLineEdit::saveQueriesInConfig() {
 }
 
 void WSearchLineEdit::resizeEvent(QResizeEvent* e) {
-    QComboBox::resizeEvent(e);
+    if (e) {
+        QComboBox::resizeEvent(e);
+    }
     int innerHeight = height() - 2 * kBorderWidth;
     // Test if this is a vertical resize due to changed library font.
     // Assuming current button height is innerHeight from last resize,
@@ -295,6 +426,13 @@ void WSearchLineEdit::resizeEvent(QResizeEvent* e) {
         refreshState();
     }
     int top = rect().top() + kBorderWidth;
+    // The field button sits on the side opposite to the clear button
+    m_fieldButton->setGeometry(layoutDirection() == Qt::LeftToRight
+                    ? kBorderWidth
+                    : width() - kBorderWidth - fieldButtonWidth(),
+            top,
+            fieldButtonWidth(),
+            innerHeight);
     if (layoutDirection() == Qt::LeftToRight) {
         m_clearButton->move(rect().right() -
                         static_cast<int>(1.7 * innerHeight) - kBorderWidth,
@@ -519,7 +657,8 @@ void WSearchLineEdit::slotRestoreSearch(const QString& text) {
     }
     // we save the current search before we switch to a new text
     slotSaveSearch();
-    enableSearch(text);
+    // The restored text contains the field filter that was added to the search
+    enableSearch(stripSearchField(text));
 }
 
 void WSearchLineEdit::triggerSearchDebounced() {
@@ -536,7 +675,7 @@ void WSearchLineEdit::slotTriggerSearch() {
     }
     DEBUG_ASSERT(isEnabled());
     m_debouncingTimer.stop();
-    emit search(getSearchText());
+    emit search(applySearchField(getSearchText()));
     m_queryEmitted = true;
 }
 
@@ -713,8 +852,12 @@ void WSearchLineEdit::updateClearAndDropdownButton(const QString& text) {
     // Hide the nonfunctional drop-down button (set width to 0) if the search is disabled.
     const int dropDownWidth = isEnabled() ? static_cast<int>(innerHeight * 0.7) : 0;
 
+    const QString fieldPos(layoutDirection() == Qt::RightToLeft ? "right" : "left");
+    const int fieldPadding = isEnabled() ? fieldButtonWidth() : 0;
+    m_fieldButton->setVisible(isEnabled());
+
     const QString styleSheet = QStringLiteral(
-            "WSearchLineEdit { padding-%1: %2px; }"
+            "WSearchLineEdit { padding-%1: %2px; padding-%5: %6px; }"
             // With every paintEvent(?) the width of the drop-down button
             // is reset to default, so we need to re-adjust it.
             "WSearchLineEdit::down-arrow,"
@@ -725,7 +868,9 @@ void WSearchLineEdit::updateClearAndDropdownButton(const QString& text) {
                                        .arg(clearPos,
                                                QString::number(paddingPx),
                                                QString::number(dropDownWidth),
-                                               QString::number(innerHeight));
+                                               QString::number(innerHeight),
+                                               fieldPos,
+                                               QString::number(fieldPadding));
     setStyleSheet(styleSheet);
 }
 

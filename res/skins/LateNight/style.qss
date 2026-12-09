@@ -1068,3 +1068,68 @@ WLibrarySidebar {
 #Border58 {
   border: 1px solid #585858;
 }
+
+/* Deck number next to the FX buttons */
+#DeckNumberLabel {
+  color: #d6141e;
+  font-family: "Open Sans";
+  font-weight: bold;
+  font-size: 12px;
+  letter-spacing: 1px;
+  background: transparent;
+}
+
+/* Deck number at the left of each waveform */
+#WaveformDeckLabel {
+  color: #d6141e;
+  background-color: #0d0c0d;
+  font-family: "Open Sans";
+  font-weight: bold;
+  font-size: 18px;
+}
+
+/* Pad panel (samplers as pads) */
+#PadPanel {
+  background-color: #0d0c0d;
+}
+WPushButton#PadButton {
+  background-color: #1d1a1c;
+  border: 1px solid #38343a;
+  border-radius: 6px;
+  color: #8f8982;
+  font-family: "Open Sans";
+  font-weight: bold;
+  font-size: 15px;
+  margin: 2px;
+}
+WPushButton#PadButton:hover {
+  border-color: #d6141e;
+}
+WPushButton#PadButton[displayValue="1"] {
+  background-color: #d6141e;
+  border-color: #ff4a53;
+  color: #ffffff;
+}
+WLabel#PadTitle {
+  color: #a8a29b;
+  font-size: 11px;
+  margin: 0 4px;
+}
+WPushButton#PadSmallButton {
+  background-color: #171517;
+  border: 1px solid #2f2b31;
+  border-radius: 3px;
+  color: #6f6a64;
+  font-family: "Open Sans";
+  font-weight: bold;
+  font-size: 10px;
+  margin: 1px 2px;
+}
+WPushButton#PadSmallButton:hover {
+  color: #d8d2cb;
+}
+WPushButton#PadSmallButton[displayValue="1"] {
+  color: #ffffff;
+  background-color: #3a1c1f;
+  border-color: #d6141e;
+}
