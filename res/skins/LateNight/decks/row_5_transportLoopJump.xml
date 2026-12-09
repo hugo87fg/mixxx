@@ -1,6 +1,12 @@
 <Template>
   <SetVariable name="BtnType"><Variable name="SubRegion_BtnType"/></SetVariable>
   <SetVariable name="BtnSize">square</SetVariable>
+  <!-- Transport* variables come from the color scheme (skin.xml): PaleMoon and
+       Classic keep the classic spaced layout, Relieve packs the groups and lets
+       the buttons widen to fill the row. -->
+  <SetVariable name="HotcueMaxW"><Variable name="TransportBtnMax"/></SetVariable>
+  <SetVariable name="HotcueMinW"><Variable name="TransportHotcueMin"/></SetVariable>
+  <SetVariable name="SpecialCueMaxW"><Variable name="TransportBtnMax"/></SetVariable>
 
   <WidgetGroup>
     <SizePolicy>me,min</SizePolicy>
@@ -15,7 +21,7 @@
 
           <WidgetGroup><!-- Play, Cue, Reverse -->
             <Layout>vertical</Layout>
-            <SizePolicy>max,min</SizePolicy>
+            <SizePolicy><Variable name="TransportGroupPolicy"/></SizePolicy>
             <Children>
               <WidgetGroup><!-- Cue | Reverse -->
                 <Layout>horizontal</Layout>
@@ -24,7 +30,7 @@
                   <CueButton>
                     <TooltipId>cue_default_cue_gotoandstop</TooltipId>
                     <ObjectName>CueDeck</ObjectName>
-                    <Size>42f,26f</Size>
+                    <Size><Variable name="TransportCueSize"/></Size>
                     <NumberStates>2</NumberStates>
                     <RightClickIsPushButton>true</RightClickIsPushButton>
                     <Group><Variable name="Group"/></Group>
@@ -60,7 +66,7 @@
                   <Template src="skins:LateNight/controls/button_1state_right.xml">
                     <SetVariable name="TooltipId">reverse</SetVariable>
                     <SetVariable name="ObjectName">Reverse</SetVariable>
-                    <SetVariable name="Size">26f,26f</SetVariable>
+                    <SetVariable name="Size"><Variable name="TransportBtnSize"/></SetVariable>
                     <SetVariable name="BtnSize">square</SetVariable>
                     <SetVariable name="ConfigKey"><Variable name="Group"/>,reverse</SetVariable>
                     <SetVariable name="ConfigKeyRight"><Variable name="Group"/>,reverseroll</SetVariable>
@@ -71,12 +77,12 @@
 
               <WidgetGroup><!-- Play + PlayBlink + default dark background -->
                 <Layout>stacked</Layout>
-                <Size>68f,26f</Size>
+                <Size><Variable name="TransportPlaySize"/></Size>
                 <Children>
                   <Template src="skins:LateNight/controls/button_play_2state_right_display.xml">
                     <SetVariable name="TooltipId">play_cue_set</SetVariable>
                     <SetVariable name="ObjectName">PlayDeck</SetVariable>
-                    <SetVariable name="Size">68f,26f</SetVariable>
+                    <SetVariable name="Size"><Variable name="TransportPlaySize"/></SetVariable>
                     <SetVariable name="BtnSize">play</SetVariable>
                     <SetVariable name="ConfigKey"><Variable name="Group"/>,play</SetVariable>
                     <SetVariable name="ConfigKeyRight"><Variable name="Group"/>,cue_set</SetVariable>
@@ -84,7 +90,7 @@
                   </Template>
                   <PushButton>
                     <ObjectName>PreviewIndicator</ObjectName>
-                    <Size>68f,26f</Size>
+                    <Size><Variable name="TransportPlaySize"/></Size>
                     <NumberStates>2</NumberStates>
                     <Connection>
                       <ConfigKey><Variable name="Group"/>,play</ConfigKey>
@@ -92,7 +98,7 @@
                   </PushButton>
                   <PushButton>
                     <ObjectName>PlayIndicator</ObjectName>
-                    <Size>68f,26f</Size>
+                    <Size><Variable name="TransportPlaySize"/></Size>
                     <NumberStates>2</NumberStates>
                     <Connection>
                       <ConfigKey><Variable name="Group"/>,play_indicator</ConfigKey>
@@ -104,15 +110,16 @@
             </Children>
           </WidgetGroup>
 
-          <WidgetGroup><Size>2f,0min</Size></WidgetGroup><!--  = 2-10px wide -->
-          <WidgetGroup><SizePolicy>i,min</SizePolicy><MaximumSize>8,</MaximumSize></WidgetGroup>
+          <WidgetGroup><Size><Variable name="TransportGapFixed"/>,0min</Size></WidgetGroup><!--  = 2-10px wide -->
+          <WidgetGroup><SizePolicy>i,min</SizePolicy><MaximumSize><Variable name="TransportGapSmall"/>,</MaximumSize></WidgetGroup>
 
           <WidgetGroup><!-- HotCues -->
             <Layout>vertical</Layout>
-            <SizePolicy>max,min</SizePolicy>
+            <SizePolicy><Variable name="TransportGroupPolicy"/></SizePolicy>
             <Children>
               <WidgetGroup><!-- HotCues 1-2 / 1-4 -->
                 <Layout>horizontal</Layout>
+                <SizePolicy><Variable name="TransportInnerPolicy"/></SizePolicy>
                 <Children>
 
                   <Template src="skins:LateNight/controls/button_hotcue.xml">
@@ -124,6 +131,7 @@
 
                   <WidgetGroup>
                     <Layout>horizontal</Layout>
+                    <SizePolicy><Variable name="TransportInnerPolicy"/></SizePolicy>
                     <Children>
                       <Template src="skins:LateNight/controls/button_hotcue.xml">
                         <SetVariable name="number">3</SetVariable>
@@ -142,9 +150,11 @@
 
               <!-- HotCues (3-4 / 5-8) -->
               <WidgetStack currentpage="[Skin],show_8_hotcues" persist="true">
+                <SizePolicy><Variable name="TransportInnerPolicy"/></SizePolicy>
                 <Children>
                   <WidgetGroup>
                     <Layout>horizontal</Layout>
+                    <SizePolicy><Variable name="TransportInnerPolicy"/></SizePolicy>
                     <Children>
                       <Template src="skins:LateNight/controls/button_hotcue.xml">
                         <SetVariable name="number">3</SetVariable>
@@ -157,6 +167,7 @@
 
                   <WidgetGroup  trigger="[Skin],show_8_hotcues">
                     <Layout>horizontal</Layout>
+                    <SizePolicy><Variable name="TransportInnerPolicy"/></SizePolicy>
                     <Children>
                       <Template src="skins:LateNight/controls/button_hotcue.xml">
                         <SetVariable name="number">5</SetVariable>
@@ -181,13 +192,13 @@
             </Connection>
           </WidgetGroup><!-- HotCues -->
 
-          <WidgetGroup><Size>2f,0min</Size></WidgetGroup><!--  = 2-8px wide -->
-          <WidgetGroup><SizePolicy>i,min</SizePolicy><MaximumSize>8,</MaximumSize></WidgetGroup>
+          <WidgetGroup><Size><Variable name="TransportGapFixed"/>,0min</Size></WidgetGroup><!--  = 2-8px wide -->
+          <WidgetGroup><SizePolicy>i,min</SizePolicy><MaximumSize><Variable name="TransportGapSmall"/>,</MaximumSize></WidgetGroup>
 
           <WidgetGroup><!-- Intro + Outro -->
             <Layout>vertical</Layout>
             <SizePolicy>me,min</SizePolicy>
-            <MaximumSize>52,52</MaximumSize>
+            <MaximumSize><Variable name="TransportIntroMax"/>,52</MaximumSize>
             <Children>
               <WidgetGroup><!-- Intro -->
                 <ObjectName>AlignLeftTop</ObjectName>
@@ -224,15 +235,15 @@
             </Connection>
           </WidgetGroup><!-- / Intro + Outro -->
 
-          <WidgetGroup><Size>2f,0min</Size></WidgetGroup><!--  = 2-8px wide -->
-          <WidgetGroup><SizePolicy>i,min</SizePolicy><MaximumSize>80,</MaximumSize></WidgetGroup>
+          <WidgetGroup><Size><Variable name="TransportGapFixed"/>,0min</Size></WidgetGroup><!--  = 2-8px wide -->
+          <WidgetGroup><SizePolicy>i,min</SizePolicy><MaximumSize><Variable name="TransportGapBig"/>,</MaximumSize></WidgetGroup>
 
           <WidgetGroup><!-- Loop buttons + beatloop size spinbox -->
             <ObjectName>LoopControls</ObjectName>
             <Layout>vertical</Layout>
-            <SizePolicy>min,min</SizePolicy>
+            <SizePolicy><Variable name="TransportGroupPolicy2"/></SizePolicy>
             <MinimumSize>78,52</MinimumSize>
-            <MaximumSize>104,52</MaximumSize>
+            <MaximumSize><Variable name="TransportLoopMax"/>,52</MaximumSize>
             <Children>
               <WidgetGroup><!-- loop enable + beatloop size -->
                 <ObjectName>AlignLeftTop</ObjectName>
@@ -242,7 +253,7 @@
                   <Template src="skins:LateNight/controls/button_2state_right_display.xml">
                     <SetVariable name="TooltipId">beatloop_activate</SetVariable>
                     <SetVariable name="ObjectName">LoopActivate</SetVariable>
-                    <SetVariable name="Size">26f,26f</SetVariable>
+                    <SetVariable name="Size"><Variable name="TransportBtnSize"/></SetVariable>
                     <SetVariable name="ConfigKey"><Variable name="Group"/>,beatloop_activate</SetVariable>
                     <SetVariable name="ConfigKeyRight"><Variable name="Group"/>,beatlooproll_activate</SetVariable>
                     <SetVariable name="ConfigKeyDisp"><Variable name="Group"/>,loop_enabled</SetVariable>
@@ -253,7 +264,7 @@
                     <ObjectName>Spinbox_<Variable name="BtnType"/></ObjectName>
                     <SizePolicy>me,min</SizePolicy>
                     <MinimumSize>46,26</MinimumSize>
-                    <MaximumSize>78,26</MaximumSize>
+                    <MaximumSize><Variable name="TransportLoopSpinMax"/>,26</MaximumSize>
                     <Value><Variable name="Group"/>,beatloop_size</Value>
                     <!-- disabled until 'highlight' property has been added to WBeatSpinBox / wbasewidget.
                     <Connection>
@@ -272,7 +283,7 @@
                   <Template src="skins:LateNight/controls/button_2state_right.xml">
                     <SetVariable name="TooltipId">reloop_toggle</SetVariable>
                     <SetVariable name="ObjectName">Reloop</SetVariable>
-                    <SetVariable name="Size">26f,26f</SetVariable>
+                    <SetVariable name="Size"><Variable name="TransportBtnSize"/></SetVariable>
                     <SetVariable name="ConfigKey"><Variable name="Group"/>,reloop_toggle</SetVariable>
                     <SetVariable name="ConfigKeyRight"><Variable name="Group"/>,reloop_andstop</SetVariable>
                   </Template>
@@ -280,7 +291,7 @@
                   <Template src="skins:LateNight/controls/button_1state_right.xml">
                     <SetVariable name="TooltipId">loop_in</SetVariable>
                     <SetVariable name="ObjectName">LoopIn</SetVariable>
-                    <SetVariable name="Size">26f,26f</SetVariable>
+                    <SetVariable name="Size"><Variable name="TransportBtnSize"/></SetVariable>
                     <SetVariable name="ConfigKey"><Variable name="Group"/>,loop_in</SetVariable>
                     <SetVariable name="ConfigKeyRight"><Variable name="Group"/>,loop_in_goto</SetVariable>
                   </Template>
@@ -288,7 +299,7 @@
                   <Template src="skins:LateNight/controls/button_1state_right.xml">
                     <SetVariable name="TooltipId">loop_out</SetVariable>
                     <SetVariable name="ObjectName">LoopOut</SetVariable>
-                    <SetVariable name="Size">26f,26f</SetVariable>
+                    <SetVariable name="Size"><Variable name="TransportBtnSize"/></SetVariable>
                     <SetVariable name="ConfigKey"><Variable name="Group"/>,loop_out</SetVariable>
                     <SetVariable name="ConfigKeyRight"><Variable name="Group"/>,loop_out_goto</SetVariable>
                   </Template>
@@ -296,7 +307,7 @@
                   <Template src="skins:LateNight/controls/button_2state_persist.xml">
                     <SetVariable name="TooltipId">loop_anchor</SetVariable>
                     <SetVariable name="ObjectName">LoopAnchor</SetVariable>
-                    <SetVariable name="Size">26f,26f</SetVariable>
+                    <SetVariable name="Size"><Variable name="TransportBtnSize"/></SetVariable>
                     <SetVariable name="ConfigKey"><Variable name="Group"/>,loop_anchor</SetVariable>
                   </Template>
                 </Children>
@@ -308,15 +319,15 @@
             </Connection>
           </WidgetGroup><!-- /Loop buttons + beatloop size spinbox -->
 
-          <WidgetGroup><Size>2f,0min</Size></WidgetGroup><!--  = 2-80px wide -->
-          <WidgetGroup><SizePolicy>i,min</SizePolicy><MaximumSize>80,</MaximumSize></WidgetGroup>
+          <WidgetGroup><Size><Variable name="TransportGapFixed"/>,0min</Size></WidgetGroup><!--  = 2-80px wide -->
+          <WidgetGroup><SizePolicy>i,min</SizePolicy><MaximumSize><Variable name="TransportGapBig"/>,</MaximumSize></WidgetGroup>
 
           <WidgetGroup><!-- Jump buttons + beatjump size spinbox -->
             <ObjectName>BeatjumpControls</ObjectName>
             <Layout>vertical</Layout>
-            <SizePolicy>min,min</SizePolicy>
+            <SizePolicy><Variable name="TransportGroupPolicy2"/></SizePolicy>
             <MinimumSize>52,52</MinimumSize>
-            <MaximumSize>60,52</MaximumSize>
+            <MaximumSize><Variable name="TransportJumpMax"/>,52</MaximumSize>
             <Children>
               <WidgetGroup><!-- beatjump size -->
                 <ObjectName>AlignLeftTop</ObjectName>
@@ -330,7 +341,7 @@
                     <ObjectName>Spinbox_<Variable name="BtnType"/></ObjectName>
                     <SizePolicy>me,min</SizePolicy>
                     <MinimumSize>46,26</MinimumSize>
-                    <MaximumSize>72,26</MaximumSize>
+                    <MaximumSize><Variable name="TransportJumpSpinMax"/>,26</MaximumSize>
                     <Value><Variable name="Group"/>,beatjump_size</Value>
                     <!-- disabled until 'highlight' property has been added to WBeatSpinBox / wbasewidget.
                     <Connection>
@@ -349,7 +360,7 @@
                   <Template src="skins:LateNight/controls/button_1state_right.xml">
                     <SetVariable name="TooltipId">beatjump_backward</SetVariable>
                     <SetVariable name="ObjectName">JumpBack</SetVariable>
-                    <SetVariable name="Size">26f,26f</SetVariable>
+                    <SetVariable name="Size"><Variable name="TransportBtnSize"/></SetVariable>
                     <SetVariable name="ConfigKey"><Variable name="Group"/>,beatjump_backward</SetVariable>
                     <SetVariable name="ConfigKeyRight"><Variable name="Group"/>,beatjump_1_backward</SetVariable>
                   </Template>
@@ -357,7 +368,7 @@
                   <Template src="skins:LateNight/controls/button_1state_right.xml">
                     <SetVariable name="TooltipId">beatjump_forward</SetVariable>
                     <SetVariable name="ObjectName">JumpForward</SetVariable>
-                    <SetVariable name="Size">26f,26f</SetVariable>
+                    <SetVariable name="Size"><Variable name="TransportBtnSize"/></SetVariable>
                     <SetVariable name="ConfigKey"><Variable name="Group"/>,beatjump_forward</SetVariable>
                     <SetVariable name="ConfigKeyRight"><Variable name="Group"/>,beatjump_1_forward</SetVariable>
                   </Template>
@@ -370,8 +381,8 @@
             </Connection>
           </WidgetGroup><!-- /Jump buttons + beatjump size spinbox -->
 
-          <WidgetGroup><Size>2f,0min</Size></WidgetGroup>
-          <WidgetGroup><SizePolicy>i,min</SizePolicy></WidgetGroup>
+          <WidgetGroup><Size><Variable name="TransportGapFixed"/>,0min</Size></WidgetGroup>
+          <WidgetGroup><SizePolicy>i,min</SizePolicy><MaximumSize><Variable name="TransportGapEnd"/>,</MaximumSize></WidgetGroup>
         </Children>
       </WidgetGroup><!-- DeckRow_5_LoopCuesTransport -->
     </Children>

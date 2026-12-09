@@ -182,6 +182,28 @@
       <SetVariable name="BgColorWaveform_34">#001b23</SetVariable>
       <SetVariable name="SignalColor_12">#d9b28c</SetVariable>
       <SetVariable name="SignalColor_34">#7bc6c3</SetVariable>
+      <!-- Deck transport row layout (decks/row_5_transportLoopJump.xml) -->
+      <SetVariable name="TransportBtnMax">26</SetVariable>
+      <SetVariable name="HotcueMaxW">26</SetVariable>
+      <SetVariable name="HotcueMinW">26</SetVariable>
+      <SetVariable name="StarsHeight">15f</SetVariable>
+      <SetVariable name="TransportHotcueMin">26</SetVariable>
+      <SetVariable name="SpecialCueMaxW">26</SetVariable>
+      <SetVariable name="TransportCueSize">42f,26f</SetVariable>
+      <SetVariable name="TransportBtnSize">26f,26f</SetVariable>
+      <SetVariable name="TransportPlaySize">68f,26f</SetVariable>
+      <SetVariable name="TransportGroupPolicy">max,min</SetVariable>
+      <SetVariable name="TransportGroupPolicy2">min,min</SetVariable>
+      <SetVariable name="TransportGapFixed">2f</SetVariable>
+      <SetVariable name="TransportGapSmall">8</SetVariable>
+      <SetVariable name="TransportGapBig">80</SetVariable>
+      <SetVariable name="TransportGapEnd">9999</SetVariable>
+      <SetVariable name="TransportIntroMax">52</SetVariable>
+      <SetVariable name="TransportLoopMax">104</SetVariable>
+      <SetVariable name="TransportJumpMax">60</SetVariable>
+      <SetVariable name="TransportLoopSpinMax">78</SetVariable>
+      <SetVariable name="TransportJumpSpinMax">72</SetVariable>
+      <SetVariable name="TransportInnerPolicy">p,p</SetVariable>
       <!-- Per-deck colors (waveform, overview) -->
       <SetVariable name="SignalColor_Deck1">#d9b28c</SetVariable>
       <SetVariable name="BgColorWaveform_Deck1">#0f0f0e</SetVariable>
@@ -323,7 +345,7 @@
 
       <Style src="skins:LateNight/style_relieve.qss"/>
 
-      <SetVariable name="BtnScheme">palemoon</SetVariable>
+      <SetVariable name="BtnScheme">relieve</SetVariable>
       <SetVariable name="KnobScheme">relieve</SetVariable>
       <SetVariable name="SliderScheme">relieve</SetVariable>
       <SetVariable name="StyleScheme">palemoon</SetVariable>
@@ -338,6 +360,28 @@
       <SetVariable name="BgColorWaveform_34">#001b23</SetVariable>
       <SetVariable name="SignalColor_12">#d9b28c</SetVariable>
       <SetVariable name="SignalColor_34">#7bc6c3</SetVariable>
+      <!-- Deck transport row layout (decks/row_5_transportLoopJump.xml) -->
+      <SetVariable name="TransportBtnMax">400</SetVariable>
+      <SetVariable name="HotcueMaxW">26</SetVariable>
+      <SetVariable name="HotcueMinW">26</SetVariable>
+      <SetVariable name="StarsHeight">0f</SetVariable>
+      <SetVariable name="TransportHotcueMin">44</SetVariable>
+      <SetVariable name="SpecialCueMaxW">26</SetVariable>
+      <SetVariable name="TransportCueSize">42me,26f</SetVariable>
+      <SetVariable name="TransportBtnSize">26me,26f</SetVariable>
+      <SetVariable name="TransportPlaySize">68me,26f</SetVariable>
+      <SetVariable name="TransportGroupPolicy">me,min</SetVariable>
+      <SetVariable name="TransportGroupPolicy2">me,min</SetVariable>
+      <SetVariable name="TransportGapFixed">6f</SetVariable>
+      <SetVariable name="TransportGapSmall">0</SetVariable>
+      <SetVariable name="TransportGapBig">0</SetVariable>
+      <SetVariable name="TransportGapEnd">0</SetVariable>
+      <SetVariable name="TransportIntroMax">2000</SetVariable>
+      <SetVariable name="TransportLoopMax">2000</SetVariable>
+      <SetVariable name="TransportJumpMax">2000</SetVariable>
+      <SetVariable name="TransportLoopSpinMax">2000</SetVariable>
+      <SetVariable name="TransportJumpSpinMax">2000</SetVariable>
+      <SetVariable name="TransportInnerPolicy">me,min</SetVariable>
       <!-- Per-deck colors (waveform, overview) -->
       <SetVariable name="SignalColor_Deck1">#e0b07e</SetVariable>
       <SetVariable name="BgColorWaveform_Deck1">#07080a</SetVariable>
@@ -497,6 +541,28 @@
       <SetVariable name="BgColorWaveform_34">#001b23</SetVariable>
       <SetVariable name="SignalColor_12">#e7c413</SetVariable>
       <SetVariable name="SignalColor_34">#09b2ae</SetVariable>
+      <!-- Deck transport row layout (decks/row_5_transportLoopJump.xml) -->
+      <SetVariable name="TransportBtnMax">26</SetVariable>
+      <SetVariable name="HotcueMaxW">26</SetVariable>
+      <SetVariable name="HotcueMinW">26</SetVariable>
+      <SetVariable name="StarsHeight">15f</SetVariable>
+      <SetVariable name="TransportHotcueMin">26</SetVariable>
+      <SetVariable name="SpecialCueMaxW">26</SetVariable>
+      <SetVariable name="TransportCueSize">42f,26f</SetVariable>
+      <SetVariable name="TransportBtnSize">26f,26f</SetVariable>
+      <SetVariable name="TransportPlaySize">68f,26f</SetVariable>
+      <SetVariable name="TransportGroupPolicy">max,min</SetVariable>
+      <SetVariable name="TransportGroupPolicy2">min,min</SetVariable>
+      <SetVariable name="TransportGapFixed">2f</SetVariable>
+      <SetVariable name="TransportGapSmall">8</SetVariable>
+      <SetVariable name="TransportGapBig">80</SetVariable>
+      <SetVariable name="TransportGapEnd">9999</SetVariable>
+      <SetVariable name="TransportIntroMax">52</SetVariable>
+      <SetVariable name="TransportLoopMax">104</SetVariable>
+      <SetVariable name="TransportJumpMax">60</SetVariable>
+      <SetVariable name="TransportLoopSpinMax">78</SetVariable>
+      <SetVariable name="TransportJumpSpinMax">72</SetVariable>
+      <SetVariable name="TransportInnerPolicy">p,p</SetVariable>
       <!-- Per-deck colors (waveform, overview) -->
       <SetVariable name="SignalColor_Deck1">#e7c413</SetVariable>
       <SetVariable name="BgColorWaveform_Deck1">#0f0f0e</SetVariable>

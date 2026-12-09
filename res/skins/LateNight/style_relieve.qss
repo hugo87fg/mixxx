@@ -3925,3 +3925,74 @@ QPushButton#FolderShortcutButton[assigned="false"] {
   border: 1px dashed #3a3d45;
   color: #6f6a64;
 }
+
+
+/************** Relieve v3: cards, groups and wells *******************/
+
+/* decks: separate rounded cards with a clear lit top edge */
+#Deck1, #DeckCompact1, #DeckMini1,
+#Deck2, #DeckCompact2, #DeckMini2,
+#Deck3, #DeckCompact3, #DeckMini3,
+#Deck4, #DeckCompact4, #DeckMini4 {
+  margin: 3px;
+  background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+    stop:0 #2e3037, stop:0.12 #24262b, stop:1 #17181c);
+  border-top: 1px solid #50535c;
+  border-left: 1px solid #30323a;
+  border-bottom: 1px solid #030304;
+  border-right: 1px solid #0b0c0e;
+  border-radius: 8px;
+}
+
+/* effect units: two cards */
+#FxUnit1, #FxUnit2, #FxUnit3, #FxUnit4 {
+  margin: 3px;
+  background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+    stop:0 #2e3037, stop:0.3 #24262b, stop:1 #17181c);
+  border-top: 1px solid #50535c;
+  border-left: 1px solid #30323a;
+  border-bottom: 1px solid #030304;
+  border-right: 1px solid #0b0c0e;
+  border-radius: 8px;
+}
+#FxUnitControlsExpanded,
+#FxUnitControlsCollapsed,
+#FxSlotsExpanded,
+#FxSlotsCollapsed {
+  background-color: transparent;
+  border: 0px;
+}
+#FxRackFillerL, #FxRackFillerR {
+  background-color: transparent;
+  border: 0px;
+}
+
+/* toolbar: the view toggles sit in one recessed group */
+#ToolBarSection {
+  margin: 3px 4px;
+  padding: 2px;
+  background-color: #07080a;
+  border-top: 1px solid #000000;
+  border-left: 1px solid #050506;
+  border-bottom: 1px solid #2c2e35;
+  border-right: 1px solid #1e2025;
+  border-radius: 6px;
+}
+#ToolBarSection WPushButton#GuiToggleButton {
+  margin: 0px 1px;
+}
+
+/* waveforms: one recessed, rounded well */
+#WaveformsContainer {
+  margin: 3px;
+  padding: 3px;
+  background-color: #07080a;
+  border-top: 1px solid #000000;
+  border-left: 1px solid #050506;
+  border-bottom: 1px solid #33363e;
+  border-right: 1px solid #24262c;
+  border-radius: 8px;
+}
+#WaveformBox1, #WaveformBox2, #WaveformBox3, #WaveformBox4 {
+  margin: 1px 0px;
+}

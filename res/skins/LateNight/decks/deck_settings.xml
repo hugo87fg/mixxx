@@ -14,11 +14,12 @@
           <WidgetGroup>
             <ObjectName>Stars</ObjectName>
             <Layout>vertical</Layout>
-            <Size>0min,15f</Size>
+            <!-- StarsHeight comes from the color scheme: 0f hides the rating (Relieve) -->
+            <Size>0min,<Variable name="StarsHeight"/></Size>
             <Children>
               <StarRating>
                 <TooltipId>starrating</TooltipId>
-                <Size>75f,15f</Size>
+                <Size>75f,<Variable name="StarsHeight"/></Size>
                 <Channel><Variable name="ChanNum"/></Channel>
               </StarRating>
             </Children>
